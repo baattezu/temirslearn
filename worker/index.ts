@@ -2,22 +2,22 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { LANGS, LEVELS, ROLES, type Grade, type Lang, type Level, type Question, type RoleId } from "../shared/interview";
 import { aiProvider, toBase64, transcribe } from "./ai";
-import { login, logout, requireAuth } from "./auth";
+import { login, logout, requireAuth, type AuthVars } from "./auth";
 import { nextState, type ReviewGrade, type ReviewState } from "../shared/srs";
 import { checkPhoto } from "./practice";
 import { asrHint, generateQuestions, generateTopicQuestions, gradeAnswer, summarize, type Topic } from "./interview";
 
-type App = { Bindings: Env };
+type App = AuthVars;
 const app = new Hono<App>().basePath("/api");
 
 const now = () => Date.now();
 // День в часовом поясе Астаны (UTC+5) — для календаря активности
 const today = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
 
-async function bump(db: D1Database, kind: "lesson" | "problem" | "interview" | "note" | "review" | "practice") {
+async function bump(db: D1Database, user: string, kind: "lesson" | "problem" | "interview" | "note" | "review" | "practice") {
   await db
-    .prepare("INSERT INTO activity (day, kind, count) VALUES (?, ?, 1) ON CONFLICT(day, kind) DO UPDATE SET count = count + 1")
-    .bind(today(), kind)
+    .prepare("INSERT INTO activity (user, day, kind, count) VALUES (?, ?, ?, 1) ON CONFLICT(user, day, kind) DO UPDATE SET count = count + 1")
+    .bind(user, today(), kind)
     .run();
 }
 
@@ -35,12 +35,12 @@ app.post("/auth/logout", logout);
 
 app.use("*", requireAuth);
 
-app.get("/auth/me", (c) => c.json({ user: c.env.AUTH_USER, ai: aiProvider(c.env) }));
+app.get("/auth/me", (c) => c.json({ user: c.get("user"), ai: aiProvider(c.env) }));
 
 // ── Прогресс ──────────────────────────────────────────────
 
 app.get("/progress", async (c) => {
-  const { results } = await c.env.DB.prepare("SELECT lesson_id, status, updated_at FROM progress").all<{
+  const { results } = await c.env.DB.prepare("SELECT lesson_id, status, updated_at FROM progress WHERE user = ?").bind(c.get("user")).all<{
     lesson_id: string;
     status: string;
     updated_at: number;
@@ -53,15 +53,15 @@ app.put("/progress/:lessonId", async (c) => {
   if (!["todo", "doing", "done"].includes(status)) throw bad("status: todo | doing | done");
   const id = c.req.param("lessonId");
   await c.env.DB.prepare(
-    "INSERT INTO progress (lesson_id, status, updated_at) VALUES (?, ?, ?) ON CONFLICT(lesson_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at",
+    "INSERT INTO progress (user, lesson_id, status, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user, lesson_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at",
   )
-    .bind(id, status, now())
+    .bind(c.get("user"), id, status, now())
     .run();
   if (status === "done") {
-    await bump(c.env.DB, "lesson");
+    await bump(c.env.DB, c.get("user"), "lesson");
     // первое прохождение запускает лестницу повторений
-    await c.env.DB.prepare("INSERT INTO reviews (lesson_id, reps, total, last_at, lapses) VALUES (?, 1, 1, ?, 0) ON CONFLICT(lesson_id) DO NOTHING")
-      .bind(id, now())
+    await c.env.DB.prepare("INSERT INTO reviews (user, lesson_id, reps, total, last_at, lapses) VALUES (?, ?, 1, 1, ?, 0) ON CONFLICT(user, lesson_id) DO NOTHING")
+      .bind(c.get("user"), id, now())
       .run();
   }
   return c.json({ ok: true });
@@ -73,7 +73,7 @@ type ReviewRow = { lesson_id: string; reps: number; total: number; last_at: numb
 const toState = (r: ReviewRow): ReviewState => ({ reps: r.reps, total: r.total, last: r.last_at, lapses: r.lapses });
 
 app.get("/reviews", async (c) => {
-  const { results } = await c.env.DB.prepare("SELECT * FROM reviews").all<ReviewRow>();
+  const { results } = await c.env.DB.prepare("SELECT * FROM reviews WHERE user = ?").bind(c.get("user")).all<ReviewRow>();
   return c.json(Object.fromEntries(results.map((r) => [r.lesson_id, toState(r)])));
 });
 
@@ -81,27 +81,27 @@ app.post("/reviews/:lessonId", async (c) => {
   const { grade } = await c.req.json<{ grade: ReviewGrade }>();
   if (!["first", "good", "hard", "again"].includes(grade)) throw bad("grade: first | good | hard | again");
   const id = c.req.param("lessonId");
-  const row = await c.env.DB.prepare("SELECT * FROM reviews WHERE lesson_id = ?").bind(id).first<ReviewRow>();
+  const row = await c.env.DB.prepare("SELECT * FROM reviews WHERE user = ? AND lesson_id = ?").bind(c.get("user"), id).first<ReviewRow>();
   const st = nextState(row ? toState(row) : undefined, grade, now());
   await c.env.DB.prepare(
-    `INSERT INTO reviews (lesson_id, reps, total, last_at, lapses) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(lesson_id) DO UPDATE SET reps = excluded.reps, total = excluded.total, last_at = excluded.last_at, lapses = excluded.lapses`,
+    `INSERT INTO reviews (user, lesson_id, reps, total, last_at, lapses) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user, lesson_id) DO UPDATE SET reps = excluded.reps, total = excluded.total, last_at = excluded.last_at, lapses = excluded.lapses`,
   )
-    .bind(id, st.reps, st.total, st.last, st.lapses)
+    .bind(c.get("user"), id, st.reps, st.total, st.last, st.lapses)
     .run();
-  await bump(c.env.DB, "review");
+  await bump(c.env.DB, c.get("user"), "review");
   return c.json(st);
 });
 
 app.delete("/reviews/:lessonId", async (c) => {
-  await c.env.DB.prepare("DELETE FROM reviews WHERE lesson_id = ?").bind(c.req.param("lessonId")).run();
+  await c.env.DB.prepare("DELETE FROM reviews WHERE user = ? AND lesson_id = ?").bind(c.get("user"), c.req.param("lessonId")).run();
   return c.json({ ok: true });
 });
 
 // ── Настройки ─────────────────────────────────────────────
 
 app.get("/settings", async (c) => {
-  const { results } = await c.env.DB.prepare("SELECT key, value FROM settings").all<{ key: string; value: string }>();
+  const { results } = await c.env.DB.prepare("SELECT key, value FROM settings WHERE user = ?").bind(c.get("user")).all<{ key: string; value: string }>();
   return c.json(Object.fromEntries(results.map((r) => [r.key, JSON.parse(r.value)])));
 });
 
@@ -111,8 +111,8 @@ app.put("/settings/:key", async (c) => {
   const body = await c.req.text();
   if (body.length > 10_000) throw bad("too large");
   JSON.parse(body);
-  await c.env.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-    .bind(key, body)
+  await c.env.DB.prepare("INSERT INTO settings (user, key, value) VALUES (?, ?, ?) ON CONFLICT(user, key) DO UPDATE SET value = excluded.value")
+    .bind(c.get("user"), key, body)
     .run();
   return c.json({ ok: true });
 });
@@ -124,8 +124,8 @@ const COLORS = ["yellow", "green", "blue", "pink"];
 app.get("/highlights", async (c) => {
   const lesson = c.req.query("lesson");
   const stmt = lesson
-    ? c.env.DB.prepare("SELECT * FROM highlights WHERE lesson_id = ? ORDER BY created_at").bind(lesson)
-    : c.env.DB.prepare("SELECT * FROM highlights ORDER BY lesson_id, created_at LIMIT 2000");
+    ? c.env.DB.prepare("SELECT * FROM highlights WHERE user = ? AND lesson_id = ? ORDER BY created_at").bind(c.get("user"), lesson)
+    : c.env.DB.prepare("SELECT * FROM highlights WHERE user = ? ORDER BY lesson_id, created_at LIMIT 2000").bind(c.get("user"));
   return c.json((await stmt.all()).results);
 });
 
@@ -141,8 +141,8 @@ app.post("/highlights", async (c) => {
     suffix: (b.suffix ?? "").slice(0, 64),
     created_at: now(),
   };
-  await c.env.DB.prepare("INSERT INTO highlights (id, lesson_id, color, quote, prefix, suffix, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(row.id, row.lesson_id, row.color, row.quote, row.prefix, row.suffix, row.created_at)
+  await c.env.DB.prepare("INSERT INTO highlights (user, id, lesson_id, color, quote, prefix, suffix, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(c.get("user"), row.id, row.lesson_id, row.color, row.quote, row.prefix, row.suffix, row.created_at)
     .run();
   return c.json(row);
 });
@@ -150,12 +150,12 @@ app.post("/highlights", async (c) => {
 app.put("/highlights/:id", async (c) => {
   const { color } = await c.req.json<{ color: string }>();
   if (!COLORS.includes(color)) throw bad("bad color");
-  await c.env.DB.prepare("UPDATE highlights SET color = ? WHERE id = ?").bind(color, c.req.param("id")).run();
+  await c.env.DB.prepare("UPDATE highlights SET color = ? WHERE id = ? AND user = ?").bind(color, c.req.param("id"), c.get("user")).run();
   return c.json({ ok: true });
 });
 
 app.delete("/highlights/:id", async (c) => {
-  await c.env.DB.prepare("DELETE FROM highlights WHERE id = ?").bind(c.req.param("id")).run();
+  await c.env.DB.prepare("DELETE FROM highlights WHERE id = ? AND user = ?").bind(c.req.param("id"), c.get("user")).run();
   return c.json({ ok: true });
 });
 
@@ -163,18 +163,20 @@ app.delete("/highlights/:id", async (c) => {
 
 app.get("/practice", async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT gen, COUNT(*) AS attempts, SUM(correct = 1) AS solved, MAX(created_at) AS last_at FROM practice GROUP BY gen`,
-  ).all<{ gen: string; attempts: number; solved: number; last_at: number }>();
+    `SELECT gen, COUNT(*) AS attempts, SUM(correct = 1) AS solved, MAX(created_at) AS last_at FROM practice WHERE user = ? GROUP BY gen`,
+  )
+    .bind(c.get("user"))
+    .all<{ gen: string; attempts: number; solved: number; last_at: number }>();
   return c.json(Object.fromEntries(results.map((r) => [r.gen, { attempts: r.attempts, solved: r.solved, lastAt: r.last_at }])));
 });
 
 app.post("/practice", async (c) => {
   const b = await c.req.json<{ gen: string; seed: number; correct: number }>();
   if (!b.gen || typeof b.seed !== "number" || ![1, 0, -1].includes(b.correct)) throw bad("bad attempt");
-  await c.env.DB.prepare("INSERT INTO practice (gen, seed, correct, created_at) VALUES (?, ?, ?, ?)")
-    .bind(b.gen, b.seed, b.correct, now())
+  await c.env.DB.prepare("INSERT INTO practice (user, gen, seed, correct, created_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(c.get("user"), b.gen, b.seed, b.correct, now())
     .run();
-  if (b.correct === 1) await bump(c.env.DB, "practice");
+  if (b.correct === 1) await bump(c.env.DB, c.get("user"), "practice");
   return c.json({ ok: true });
 });
 
@@ -198,8 +200,8 @@ app.post("/practice/check", async (c) => {
     images.push(`data:${f.type || "image/jpeg"};base64,${toBase64(await f.arrayBuffer())}`);
   }
   const result = await checkPhoto(c.env, meta, images);
-  await c.env.DB.prepare("INSERT INTO practice (gen, seed, correct, ai, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(meta.gen, meta.seed, result.correct ? 1 : 0, JSON.stringify(result), now())
+  await c.env.DB.prepare("INSERT INTO practice (user, gen, seed, correct, ai, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(c.get("user"), meta.gen, meta.seed, result.correct ? 1 : 0, JSON.stringify(result), now())
     .run();
   return c.json(result);
 });
@@ -212,17 +214,18 @@ app.get("/notes", async (c) => {
   const lesson = c.req.query("lesson");
   const q = c.req.query("q")?.trim();
   let stmt;
-  if (lesson) stmt = c.env.DB.prepare("SELECT * FROM notes WHERE lesson_id = ? ORDER BY updated_at DESC").bind(lesson);
+  if (lesson) stmt = c.env.DB.prepare("SELECT * FROM notes WHERE user = ? AND lesson_id = ? ORDER BY updated_at DESC").bind(c.get("user"), lesson);
   else if (q)
-    stmt = c.env.DB.prepare("SELECT * FROM notes WHERE title LIKE ?1 OR body LIKE ?1 ORDER BY updated_at DESC LIMIT 200").bind(
+    stmt = c.env.DB.prepare("SELECT * FROM notes WHERE user = ?2 AND (title LIKE ?1 OR body LIKE ?1) ORDER BY updated_at DESC LIMIT 200").bind(
       `%${q}%`,
+      c.get("user"),
     );
-  else stmt = c.env.DB.prepare("SELECT * FROM notes ORDER BY updated_at DESC LIMIT 500");
+  else stmt = c.env.DB.prepare("SELECT * FROM notes WHERE user = ? ORDER BY updated_at DESC LIMIT 500").bind(c.get("user"));
   return c.json((await stmt.all<NoteRow>()).results);
 });
 
 app.get("/notes/:id", async (c) => {
-  const row = await c.env.DB.prepare("SELECT * FROM notes WHERE id = ?").bind(c.req.param("id")).first<NoteRow>();
+  const row = await c.env.DB.prepare("SELECT * FROM notes WHERE id = ? AND user = ?").bind(c.req.param("id"), c.get("user")).first<NoteRow>();
   return row ? c.json(row) : c.json({ error: "not found" }, 404);
 });
 
@@ -236,23 +239,23 @@ app.post("/notes", async (c) => {
     created_at: now(),
     updated_at: now(),
   };
-  await c.env.DB.prepare("INSERT INTO notes (id, lesson_id, title, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(row.id, row.lesson_id, row.title, row.body, row.created_at, row.updated_at)
+  await c.env.DB.prepare("INSERT INTO notes (user, id, lesson_id, title, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(c.get("user"), row.id, row.lesson_id, row.title, row.body, row.created_at, row.updated_at)
     .run();
-  await bump(c.env.DB, "note");
+  await bump(c.env.DB, c.get("user"), "note");
   return c.json(row);
 });
 
 app.put("/notes/:id", async (c) => {
   const b = await c.req.json<{ title?: string; body?: string }>();
-  await c.env.DB.prepare("UPDATE notes SET title = COALESCE(?, title), body = COALESCE(?, body), updated_at = ? WHERE id = ?")
-    .bind(b.title?.trim() || null, b.body ?? null, now(), c.req.param("id"))
+  await c.env.DB.prepare("UPDATE notes SET title = COALESCE(?, title), body = COALESCE(?, body), updated_at = ? WHERE id = ? AND user = ?")
+    .bind(b.title?.trim() || null, b.body ?? null, now(), c.req.param("id"), c.get("user"))
     .run();
   return c.json({ ok: true });
 });
 
 app.delete("/notes/:id", async (c) => {
-  await c.env.DB.prepare("DELETE FROM notes WHERE id = ?").bind(c.req.param("id")).run();
+  await c.env.DB.prepare("DELETE FROM notes WHERE id = ? AND user = ?").bind(c.req.param("id"), c.get("user")).run();
   return c.json({ ok: true });
 });
 
@@ -261,16 +264,18 @@ app.delete("/notes/:id", async (c) => {
 app.get("/submissions", async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT problem_id, COUNT(*) AS attempts, MAX(passed = total) AS solved, MAX(created_at) AS last_at
-     FROM submissions GROUP BY problem_id`,
-  ).all<{ problem_id: string; attempts: number; solved: number; last_at: number }>();
+     FROM submissions WHERE user = ? GROUP BY problem_id`,
+  )
+    .bind(c.get("user"))
+    .all<{ problem_id: string; attempts: number; solved: number; last_at: number }>();
   return c.json(Object.fromEntries(results.map((r) => [r.problem_id, { attempts: r.attempts, solved: !!r.solved, lastAt: r.last_at }])));
 });
 
 app.get("/submissions/:problemId", async (c) => {
   const { results } = await c.env.DB.prepare(
-    "SELECT id, lang, code, passed, total, created_at FROM submissions WHERE problem_id = ? ORDER BY created_at DESC LIMIT 30",
+    "SELECT id, lang, code, passed, total, created_at FROM submissions WHERE user = ? AND problem_id = ? ORDER BY created_at DESC LIMIT 30",
   )
-    .bind(c.req.param("problemId"))
+    .bind(c.get("user"), c.req.param("problemId"))
     .all();
   return c.json(results);
 });
@@ -278,10 +283,10 @@ app.get("/submissions/:problemId", async (c) => {
 app.post("/submissions", async (c) => {
   const b = await c.req.json<{ problem_id: string; lang: string; code: string; passed: number; total: number }>();
   if (!b.problem_id || !b.lang || typeof b.passed !== "number" || typeof b.total !== "number") throw bad("bad submission");
-  await c.env.DB.prepare("INSERT INTO submissions (problem_id, lang, code, passed, total, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(b.problem_id, b.lang, (b.code ?? "").slice(0, 50_000), b.passed, b.total, now())
+  await c.env.DB.prepare("INSERT INTO submissions (user, problem_id, lang, code, passed, total, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(c.get("user"), b.problem_id, b.lang, (b.code ?? "").slice(0, 50_000), b.passed, b.total, now())
     .run();
-  await bump(c.env.DB, "problem");
+  await bump(c.env.DB, c.get("user"), "problem");
   return c.json({ ok: true });
 });
 
@@ -302,8 +307,8 @@ type InterviewRow = {
 const topicOf = (row: InterviewRow) => (row.topic ? (JSON.parse(row.topic) as Topic) : null);
 type AnswerRow = { idx: number; transcript: string; grade: string; score: number; created_at: number };
 
-async function loadInterview(db: D1Database, id: string) {
-  const row = await db.prepare("SELECT * FROM interviews WHERE id = ?").bind(id).first<InterviewRow>();
+async function loadInterview(db: D1Database, user: string, id: string) {
+  const row = await db.prepare("SELECT * FROM interviews WHERE id = ? AND user = ?").bind(id, user).first<InterviewRow>();
   if (!row) throw new HTTPException(404, { message: "Интервью не найдено" });
   return row;
 }
@@ -313,8 +318,10 @@ app.get("/interviews", async (c) => {
     `SELECT i.id, i.role, i.level, i.lang, i.score, i.created_at, i.finished_at, i.topic,
             json_array_length(i.questions) AS total,
             (SELECT COUNT(*) FROM interview_answers a WHERE a.interview_id = i.id) AS answered
-     FROM interviews i ORDER BY i.created_at DESC LIMIT 100`,
-  ).all();
+     FROM interviews i WHERE i.user = ? ORDER BY i.created_at DESC LIMIT 100`,
+  )
+    .bind(c.get("user"))
+    .all();
   return c.json(results);
 });
 
@@ -330,10 +337,10 @@ app.post("/interviews", async (c) => {
     const questions = await generateTopicQuestions(c.env, topic, lang, count);
     if (!questions.length) throw new Error("Модель не вернула вопросы");
     const id = crypto.randomUUID();
-    await c.env.DB.prepare("INSERT INTO interviews (id, role, level, lang, questions, created_at, topic) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(id, "dsa", "middle", lang, JSON.stringify(questions), now(), JSON.stringify(topic))
+    await c.env.DB.prepare("INSERT INTO interviews (user, id, role, level, lang, questions, created_at, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(c.get("user"), id, "dsa", "middle", lang, JSON.stringify(questions), now(), JSON.stringify(topic))
       .run();
-    await bump(c.env.DB, "interview");
+    await bump(c.env.DB, c.get("user"), "interview");
     return c.json({ id });
   }
   if (!ROLES.some((r) => r.id === b.role)) throw bad("unknown role");
@@ -342,24 +349,24 @@ app.post("/interviews", async (c) => {
   const count = Math.max(1, Math.min(10, Math.round(b.count || 5)));
 
   const { results: recent } = await c.env.DB.prepare(
-    "SELECT questions FROM interviews WHERE role = ? AND topic IS NULL ORDER BY created_at DESC LIMIT 8",
+    "SELECT questions FROM interviews WHERE user = ? AND role = ? AND topic IS NULL ORDER BY created_at DESC LIMIT 8",
   )
-    .bind(b.role)
+    .bind(c.get("user"), b.role)
     .all<{ questions: string }>();
   const avoid = recent.flatMap((r) => (JSON.parse(r.questions) as Question[]).map((q) => q.q));
 
   const questions = await generateQuestions(c.env, b.role, b.level, b.lang, count, avoid);
   if (!questions.length) throw new Error("Модель не вернула вопросы");
   const id = crypto.randomUUID();
-  await c.env.DB.prepare("INSERT INTO interviews (id, role, level, lang, questions, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(id, b.role, b.level, b.lang, JSON.stringify(questions), now())
+  await c.env.DB.prepare("INSERT INTO interviews (user, id, role, level, lang, questions, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(c.get("user"), id, b.role, b.level, b.lang, JSON.stringify(questions), now())
     .run();
-  await bump(c.env.DB, "interview");
+  await bump(c.env.DB, c.get("user"), "interview");
   return c.json({ id });
 });
 
 app.get("/interviews/:id", async (c) => {
-  const row = await loadInterview(c.env.DB, c.req.param("id"));
+  const row = await loadInterview(c.env.DB, c.get("user"), c.req.param("id"));
   const { results } = await c.env.DB.prepare(
     "SELECT idx, transcript, grade, score, created_at FROM interview_answers WHERE interview_id = ? ORDER BY idx",
   )
@@ -375,16 +382,16 @@ app.get("/interviews/:id", async (c) => {
 });
 
 app.delete("/interviews/:id", async (c) => {
-  const id = c.req.param("id");
+  const { id } = await loadInterview(c.env.DB, c.get("user"), c.req.param("id"));
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM interview_answers WHERE interview_id = ?").bind(id),
-    c.env.DB.prepare("DELETE FROM interviews WHERE id = ?").bind(id),
+    c.env.DB.prepare("DELETE FROM interviews WHERE id = ? AND user = ?").bind(id, c.get("user")),
   ]);
   return c.json({ ok: true });
 });
 
 app.post("/interviews/:id/transcribe", async (c) => {
-  const row = await loadInterview(c.env.DB, c.req.param("id"));
+  const row = await loadInterview(c.env.DB, c.get("user"), c.req.param("id"));
   const audio = await c.req.arrayBuffer();
   if (audio.byteLength < 1000) throw bad("Запись пустая");
   if (audio.byteLength > 20 * 1024 * 1024) throw bad("Запись больше 20 МБ — отвечай короче");
@@ -393,7 +400,7 @@ app.post("/interviews/:id/transcribe", async (c) => {
 });
 
 app.post("/interviews/:id/answers/:idx", async (c) => {
-  const row = await loadInterview(c.env.DB, c.req.param("id"));
+  const row = await loadInterview(c.env.DB, c.get("user"), c.req.param("id"));
   const idx = Number(c.req.param("idx"));
   const questions = JSON.parse(row.questions) as Question[];
   const q = questions[idx];
@@ -412,7 +419,7 @@ app.post("/interviews/:id/answers/:idx", async (c) => {
 });
 
 app.post("/interviews/:id/finish", async (c) => {
-  const row = await loadInterview(c.env.DB, c.req.param("id"));
+  const row = await loadInterview(c.env.DB, c.get("user"), c.req.param("id"));
   const questions = JSON.parse(row.questions) as Question[];
   const { results } = await c.env.DB.prepare("SELECT idx, transcript, grade FROM interview_answers WHERE interview_id = ? ORDER BY idx")
     .bind(row.id)
@@ -431,7 +438,15 @@ app.post("/interviews/:id/finish", async (c) => {
 app.get("/export", async (c) => {
   const tables = ["progress", "reviews", "notes", "highlights", "submissions", "practice", "interviews", "interview_answers", "settings", "activity"];
   const out: Record<string, unknown[]> = {};
-  for (const t of tables) out[t] = (await c.env.DB.prepare(`SELECT * FROM ${t}`).all()).results;
+  for (const t of tables)
+    out[t] = (
+      await (t === "interview_answers"
+        ? c.env.DB.prepare("SELECT a.* FROM interview_answers a JOIN interviews i ON i.id = a.interview_id WHERE i.user = ?")
+        : c.env.DB.prepare(`SELECT * FROM ${t} WHERE user = ?`)
+      )
+        .bind(c.get("user"))
+        .all()
+    ).results;
   c.header("content-disposition", `attachment; filename="temirslearn-${today()}.json"`);
   return c.json({ exported_at: new Date().toISOString(), ...out });
 });
@@ -440,8 +455,10 @@ app.get("/export", async (c) => {
 
 app.get("/activity", async (c) => {
   const { results } = await c.env.DB.prepare(
-    "SELECT day, SUM(count) AS count FROM activity WHERE day >= date('now', '-370 days') GROUP BY day ORDER BY day",
-  ).all<{ day: string; count: number }>();
+    "SELECT day, SUM(count) AS count FROM activity WHERE user = ? AND day >= date('now', '-370 days') GROUP BY day ORDER BY day",
+  )
+    .bind(c.get("user"))
+    .all<{ day: string; count: number }>();
   return c.json(results);
 });
 

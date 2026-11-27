@@ -1,8 +1,8 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 
-// Один пользователь: логин и PBKDF2-хеш пароля лежат в секретах,
-// сессия — подписанная HMAC кука `exp.signature` на 30 дней.
+// Основная учётка — в секретах (AUTH_USER / AUTH_PASS_HASH), остальные — в таблице users.
+// Сессия — подписанная HMAC кука `user.exp.signature` на 30 дней.
 
 const COOKIE = "tl_session";
 const TTL_S = 60 * 60 * 24 * 30;
@@ -44,11 +44,23 @@ async function verifyPassword(pass: string, stored: string) {
   return equal(new Uint8Array(bits), fromB64(hash));
 }
 
-async function isValidSession(env: Env, token: string | undefined) {
-  if (!token) return false;
-  const [exp, sig] = token.split(".");
-  if (!exp || !sig || Number(exp) < Date.now() / 1000) return false;
-  return equal(enc.encode(sig), enc.encode(await sign(env.SESSION_SECRET, exp)));
+export type AuthVars = { Bindings: Env; Variables: { user: string } };
+
+/** Имя пользователя из куки или null. Старые куки `exp.sig` — основной учётки. */
+async function sessionUser(env: Env, token: string | undefined): Promise<string | null> {
+  if (!token) return null;
+  const parts = token.split(".");
+  const [user, exp, sig] = parts.length === 2 ? [env.AUTH_USER.toLowerCase(), parts[0], parts[1]] : parts;
+  if (!user || !exp || !sig || Number(exp) < Date.now() / 1000) return null;
+  const data = parts.length === 2 ? exp : `${user}.${exp}`;
+  return equal(enc.encode(sig), enc.encode(await sign(env.SESSION_SECRET, data))) ? user : null;
+}
+
+async function checkCredentials(env: Env, user: string, pass: string) {
+  if (equal(enc.encode(user), enc.encode(env.AUTH_USER.toLowerCase()))) return verifyPassword(pass, env.AUTH_PASS_HASH);
+  const row = await env.DB.prepare("SELECT pass_hash FROM users WHERE name = ?").bind(user).first<{ pass_hash: string }>();
+  // без учётки всё равно считаем хеш — одинаковое время ответа
+  return (await verifyPassword(pass, row?.pass_hash ?? env.AUTH_PASS_HASH)) && !!row;
 }
 
 export async function login(c: Context<{ Bindings: Env }>) {
@@ -62,24 +74,24 @@ export async function login(c: Context<{ Bindings: Env }>) {
   if (n >= MAX_FAILURES) return c.json({ error: "Слишком много попыток, подожди 15 минут" }, 429);
 
   const body = await c.req.json<{ user?: string; pass?: string }>().catch(() => ({}) as { user?: string; pass?: string });
-  const userOk = equal(enc.encode((body.user ?? "").trim().toLowerCase()), enc.encode(env.AUTH_USER.toLowerCase()));
-  const passOk = await verifyPassword(body.pass ?? "", env.AUTH_PASS_HASH);
+  const user = (body.user ?? "").trim().toLowerCase();
+  const ok = /^[a-z0-9_-]{2,32}$/.test(user) && (await checkCredentials(env, user, body.pass ?? ""));
 
-  if (!userOk || !passOk) {
+  if (!ok) {
     await env.DB.prepare("INSERT INTO login_failures (ip, ts) VALUES (?, ?)").bind(ip, now).run();
     return c.json({ error: "Неверный логин или пароль" }, 401);
   }
 
   await env.DB.prepare("DELETE FROM login_failures WHERE ip = ? OR ts < ?").bind(ip, now - FAILURE_WINDOW_S).run();
   const exp = String(now + TTL_S);
-  setCookie(c, COOKIE, `${exp}.${await sign(env.SESSION_SECRET, exp)}`, {
+  setCookie(c, COOKIE, `${user}.${exp}.${await sign(env.SESSION_SECRET, `${user}.${exp}`)}`, {
     httpOnly: true,
     secure: new URL(c.req.url).protocol === "https:",
     sameSite: "Lax",
     path: "/",
     maxAge: TTL_S,
   });
-  return c.json({ user: env.AUTH_USER });
+  return c.json({ user });
 }
 
 export function logout(c: Context) {
@@ -87,7 +99,9 @@ export function logout(c: Context) {
   return c.json({ ok: true });
 }
 
-export const requireAuth: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
-  if (!(await isValidSession(c.env, getCookie(c, COOKIE)))) return c.json({ error: "unauthorized" }, 401);
+export const requireAuth: MiddlewareHandler<AuthVars> = async (c, next) => {
+  const user = await sessionUser(c.env, getCookie(c, COOKIE));
+  if (!user) return c.json({ error: "unauthorized" }, 401);
+  c.set("user", user);
   await next();
 };
