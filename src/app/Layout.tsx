@@ -1,4 +1,4 @@
-import { BookOpen, ChevronLeft, Dumbbell, LogOut, NotebookPen, Settings, Sun } from "lucide-react";
+import { BookOpen, ChevronLeft, Code2, Dumbbell, LogOut, NotebookPen, Settings, Sun } from "lucide-react";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 import { trackById } from "../content/catalog";
@@ -15,10 +15,11 @@ import { useData } from "./data";
 const NAV = [
   { to: "/", label: "Сегодня", icon: Sun, end: true, match: [] as string[] },
   { to: "/learn", label: "Учиться", icon: BookOpen, match: ["/learn", "/roadmaps", "/t/", "/l/"] },
-  { to: "/practice", label: "Практика", icon: Dumbbell, match: ["/practice", "/problems", "/math", "/review", "/interview"] },
+  { to: "/problems", label: "Задачи", icon: Code2, match: ["/problems"] },
+  { to: "/practice", label: "Практика", icon: Dumbbell, match: ["/practice", "/math", "/review", "/interview"] },
   { to: "/notes", label: "Заметки", icon: NotebookPen, match: ["/notes"] },
 ];
-const ROOTS = new Set(["/", "/learn", "/practice", "/notes"]);
+const ROOTS = new Set(["/", "/learn", "/problems", "/practice", "/notes"]);
 const isActiveSection = (pathname: string, n: (typeof NAV)[number]) => (n.end ? pathname === "/" : n.match.some((m) => pathname.startsWith(m)));
 
 export function Layout() {
@@ -35,7 +36,9 @@ export function Layout() {
       <ScrollRestoration />
       {!phone && <Sidebar />}
       <main className={cx(!phone && "pl-[248px]", phone && isRoot && "pb-[calc(64px+env(safe-area-inset-bottom))]")}>
-        <Outlet />
+        <div key={pathname.split("/").slice(0, 2).join("/")} className="page-in">
+          <Outlet />
+        </div>
       </main>
       {phone && isRoot && <TabBar />}
       <Assistant />
@@ -153,7 +156,7 @@ function TabBar() {
   const { pathname } = useLocation();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-      <div className="grid h-16 grid-cols-4">
+      <div className="grid h-16 grid-cols-5">
         {NAV.map((n) => {
           const Icon = n.icon;
           const active = isActiveSection(pathname, n);

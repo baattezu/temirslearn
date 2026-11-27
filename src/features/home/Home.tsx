@@ -6,7 +6,8 @@ import { useData } from "../../app/data";
 import { LESSONS, lessonById, trackById } from "../../content/catalog";
 import { PROFESSIONS, SEGMENTS, professionById, professionLessons } from "../../content/roadmaps";
 import { useApi } from "../../lib/hooks";
-import { indexOf } from "../../lib/mastery";
+import { dueLessons, indexOf } from "../../lib/mastery";
+import { ReviewSession } from "../review/ReviewPage";
 import { cx } from "../../ui/cx";
 import { usePrimaryProfession } from "../roadmap/Roadmap";
 import { buildPlan, type PlanItem } from "./plan";
@@ -34,16 +35,45 @@ export function Home() {
         {!isNew && <DailyGoal days={activity ?? []} goal={data.settings.dailyGoal ?? 3} />}
       </PageHeader>
 
-      <div className="grid max-w-3xl grid-cols-1 gap-12 px-5 pt-6 md:px-10">
-        {isNew ? <StartHere /> : <TodayPlan primaryId={primaryId} />}
-        {!isNew && <PathSummary primaryId={primaryId} />}
-        {!isNew && (
-          <section>
-            <h2 className="mb-3 text-[15px] font-semibold text-ink">Активность</h2>
-            <Heatmap days={activity ?? []} />
-          </section>
-        )}
-      </div>
+      {isNew ? (
+        <div className="max-w-3xl px-5 pt-6 md:px-10">
+          <StartHere />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-12 px-5 pt-6 md:px-10 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
+          <div className="grid min-w-0 max-w-3xl grid-cols-1 gap-12">
+            <TodayPlan primaryId={primaryId} />
+            <section className="xl:hidden">
+              <ReviewHead />
+              <ReviewSession compact />
+            </section>
+            <PathSummary primaryId={primaryId} />
+            <section>
+              <h2 className="mb-3 text-[15px] font-semibold text-ink">Активность</h2>
+              <Heatmap days={activity ?? []} />
+            </section>
+          </div>
+          <aside className="hidden xl:block">
+            <div className="sticky top-6">
+              <ReviewHead />
+              <ReviewSession compact />
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ReviewHead() {
+  const data = useData();
+  const due = useMemo(() => dueLessons(data).length, [data]);
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-[15px] font-semibold text-ink">Повторение{due > 0 && <span className="ml-2 font-mono text-[12.5px] font-normal text-amber">{due}</span>}</h2>
+      <Link to="/review" className="text-[13px] text-dim hover:text-ink">
+        все темы
+      </Link>
     </div>
   );
 }
@@ -246,7 +276,7 @@ function DailyGoal({ days, goal }: { days: { day: string; count: number }[]; goa
         <span className="relative h-1.5 w-24 overflow-hidden rounded-full bg-line">
           <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${pct * 100}%` }} />
         </span>
-        <span className={done >= goal ? "text-ink" : ""}>{done >= goal ? `цель на день выполнена · ${done} действий` : `сегодня ${done} из ${goal}`}</span>
+        <span className={done >= goal ? "text-ink" : ""}>{done >= goal ? `цель выполнена · ${done}` : `сегодня ${done} из ${goal}`}</span>
       </span>
       <span className="flex items-center gap-1.5">
         <Flame className={streak ? "size-4 text-amber" : "size-4"} /> {streak} {word} подряд

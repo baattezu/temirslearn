@@ -6,19 +6,26 @@
   --font-sans: "Onest", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* тёплые нейтрали с лёгким уклоном к акценту */
-  --color-bg: oklch(16.5% 0.006 75);
-  --color-surface: oklch(19.5% 0.007 75);
-  --color-raised: oklch(23% 0.008 75);
-  --color-line: oklch(29% 0.009 75);
-  --color-line-strong: oklch(36% 0.01 75);
-  --color-ink: oklch(94% 0.008 85);
-  --color-dim: oklch(77% 0.012 80);
-  --color-mute: oklch(59% 0.012 80);
+  /* нейтральный серый, как у LeetCode: без оттенка */
+  --color-bg: oklch(21.5% 0 0);
+  --color-surface: oklch(25.5% 0 0);
+  --color-raised: oklch(29.5% 0 0);
+  --color-line: oklch(32.5% 0 0);
+  --color-line-strong: oklch(40% 0 0);
+  --color-ink: oklch(95% 0 0);
+  --color-dim: oklch(79% 0 0);
+  --color-mute: oklch(61% 0 0);
 
   /* акцент — пшеница: прогресс, «ты здесь», фокус. Кнопки — цвета текста */
   --color-accent: oklch(84% 0.09 82);
   --color-accent-ink: oklch(22% 0.03 75);
+
+  /* сложность задач — как у LeetCode */
+  --color-easy: oklch(72% 0.13 180);
+  --color-medium: oklch(84% 0.16 85);
+  --color-hard: oklch(64% 0.2 25);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* смысловые и цвета областей — не акцент */
   --color-blue: oklch(74% 0.12 252);
@@ -45,9 +52,71 @@ body {
   background: color-mix(in oklab, var(--color-accent) 35%, transparent);
 }
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid color-mix(in oklab, var(--color-ink) 55%, transparent);
   outline-offset: 2px;
-  border-radius: 6px;
+}
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ── Плавность: всё, что трогаешь, отвечает ──────────────── */
+a,
+button,
+[role="button"],
+summary,
+input,
+textarea,
+select {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+button:not(:disabled):active,
+.tap:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+.page-in {
+  animation: page-in 260ms var(--ease-out) backwards;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* раскрытие без прыжка: grid 0fr → 1fr */
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-out), opacity 200ms var(--ease-out);
+  opacity: 0;
+}
+.expand[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.expand > * {
+  min-height: 0;
+  overflow: hidden;
+}
+/* узел тропы: подсветка при наведении */
+.trail-node {
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), opacity 220ms, background-color 220ms;
+}
+.group:hover .trail-node,
+.group:focus-visible .trail-node {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--c) 22%, transparent), 0 6px 0 -1px color-mix(in oklab, var(--c) 35%, transparent);
+  opacity: 1 !important;
+}
+.group:active .trail-node {
+  transform: translateY(0) scale(0.95);
+  transition-duration: 80ms;
+}
+.group:hover .trail-title {
+  color: var(--color-ink);
 }
 input[type="range"] {
   accent-color: var(--color-accent);
@@ -296,4 +365,14 @@ html.reduce-motion *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+/* [[вики-ссылки]] в заметках */
+.wiki a[href^="#wiki:"] {
+  color: var(--color-violet);
+  text-decoration: none;
+  border-bottom: 1px dashed color-mix(in oklab, var(--color-violet) 50%, transparent);
+}
+.wiki a[href^="#wiki:"]:hover {
+  border-bottom-style: solid;
 }

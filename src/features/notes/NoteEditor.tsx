@@ -24,12 +24,15 @@ export function NoteEditor({
   defaultTitle,
   onSaved,
   placeholder,
+  onWikiLink,
 }: {
   note: Note | null;
   lessonId?: string | null;
   defaultTitle?: string;
   onSaved?: (n: Note) => void;
   placeholder?: string;
+  /** клик по [[ссылке]] в режиме просмотра */
+  onWikiLink?: (title: string) => void;
 }) {
   const [body, setBody] = useState(note?.body ?? "");
   const [mode, setMode] = useState<"edit" | "view">("edit");
@@ -107,7 +110,20 @@ export function NoteEditor({
         {mode === "edit" ? (
           <CodeEditor lang="markdown" value={body} onChange={onChange} placeholder={placeholder ?? "Markdown: # заголовок, **жирный**, `код`, $формулы$"} minHeight="240px" />
         ) : body.trim() ? (
-          <Markdown className="py-3 text-[15px]">{body}</Markdown>
+          <div
+            onClick={(e) => {
+              const a = (e.target as HTMLElement).closest("a");
+              const href = a?.getAttribute("href") ?? "";
+              if (href.startsWith("#wiki:")) {
+                e.preventDefault();
+                onWikiLink?.(decodeURIComponent(href.slice(6)));
+              }
+            }}
+          >
+            <Markdown className="wiki py-3 text-[15px]">
+              {body.replace(/\[\[([^\]\n]+)\]\]/g, (_, t: string) => `[${t}](#wiki:${encodeURIComponent(t.trim())})`)}
+            </Markdown>
+          </div>
         ) : (
           <div className="py-6 text-center text-[13px] text-mute">Пусто</div>
         )}

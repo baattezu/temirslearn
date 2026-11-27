@@ -73,7 +73,7 @@ export function Assistant() {
   const hidden = conf.hidden || /^\/(interview\/|problems\/|settings)/.test(pathname);
   if (hidden) return null;
 
-  const isRoot = ["/", "/learn", "/practice", "/notes"].includes(pathname);
+  const isRoot = ["/", "/learn", "/problems", "/practice", "/notes"].includes(pathname);
   const bottom = phone ? (isRoot ? "calc(64px + env(safe-area-inset-bottom) + 10px)" : "calc(14px + env(safe-area-inset-bottom))") : "20px";
   const tip = TIPS[tipIdx];
   const hint = contextHint(pathname);

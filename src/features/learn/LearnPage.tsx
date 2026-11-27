@@ -1,15 +1,15 @@
-import { ArrowRight, Check, ChevronDown, Lock } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { PageHeader } from "../../app/Layout";
 import { useData } from "../../app/data";
 import { lessonById, trackById, type Lesson } from "../../content/catalog";
 import { PROFESSIONS, SEGMENTS, professionById } from "../../content/roadmaps";
-import { heatColor, masteryOf } from "../../lib/mastery";
 import { cx } from "../../ui/cx";
 import { LessonIcon } from "../../ui/LessonIcon";
 import { Segmented } from "../../ui/Segmented";
 import { usePrimaryProfession } from "../roadmap/Roadmap";
+import { Trail } from "./TrackPage";
 import { TracksLibrary } from "./TracksPage";
 
 // «Учиться»: по умолчанию — один путь по основной профессии, этап за этапом.
@@ -106,68 +106,47 @@ function MyPath() {
         </Link>
       )}
 
-      <ol className="mt-8 grid gap-1">
+      <ol className="mt-8">
         {stages.map((st, i) => {
           const done = st.lessons.filter(isDone).length;
           const complete = done === st.lessons.length;
           const expanded = openIdx === i;
           return (
             <li key={st.title} className="border-b border-line last:border-0">
-              <button type="button" onClick={() => setOpen(expanded ? -1 : i)} className="flex w-full items-center gap-3 py-3.5 text-left">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setOpen(expanded ? -1 : i)}
+                className="group flex w-full items-center gap-3 rounded-xl py-3.5 text-left"
+              >
                 <span
                   className={cx(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-[12px]",
-                    complete ? "border-accent bg-accent text-accent-ink" : i === current ? "border-ink text-ink" : "border-line-strong text-mute",
+                    "flex size-8 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[12.5px] transition-colors",
+                    complete ? "border-accent bg-accent text-accent-ink" : i === current ? "border-ink text-ink" : "border-line-strong text-mute group-hover:border-dim group-hover:text-ink",
                   )}
                 >
                   {complete ? <Check className="size-3.5" strokeWidth={2.6} /> : i + 1}
                 </span>
-                <span className={cx("flex-1 text-[16px] font-medium", i === current ? "text-ink" : "text-dim")}>{st.title}</span>
+                <span className={cx("flex-1 text-[16px] font-medium transition-colors", i === current ? "text-ink" : "text-dim group-hover:text-ink")}>{st.title}</span>
                 {i === current && <span className="text-[12.5px] text-accent">сейчас</span>}
                 <span className="font-mono text-[12px] tabular-nums text-mute">
                   {done}/{st.lessons.length}
                 </span>
-                <ChevronDown className={cx("size-4 text-mute transition-transform", expanded && "rotate-180")} />
+                <ChevronDown className={cx("size-4 text-mute transition-transform duration-300", expanded && "rotate-180")} />
               </button>
-              {expanded && (
-                <ul className="mb-4 ml-3.5 border-l border-line pl-3 sm:pl-5">
-                  {st.lessons.map((l) => {
-                    const m = masteryOf(l.id, data);
-                    const d = isDone(l);
-                    const isNext = l.id === next?.id;
-                    const t = trackById(l.track);
-                    const row = (
-                      <>
-                        <LessonIcon id={l.id} trackColor={l.ready ? t?.color : "var(--color-mute)"} className="size-4 shrink-0" />
-                        <span className="min-w-0 flex-1">
-                          <span className={cx("block truncate text-[14.5px]", isNext ? "font-semibold text-ink" : d ? "text-dim" : l.ready ? "text-ink" : "text-mute")}>{l.title}</span>
-                          <span className="block truncate text-[12.5px] text-mute">{t?.title}</span>
-                        </span>
-                        {!l.ready ? (
-                          <Lock className="size-3.5 text-mute" />
-                        ) : d ? (
-                          <span className="size-2.5 shrink-0 rounded-full" style={{ background: heatColor(m) }} title="свежесть темы" />
-                        ) : isNext ? (
-                          <ArrowRight className="size-4 text-ink" />
-                        ) : (
-                          <span className="font-mono text-[11.5px] text-mute">{l.minutes} мин</span>
-                        )}
-                      </>
-                    );
-                    return (
-                      <li key={l.id}>
-                        {l.ready ? (
-                          <Link to={`/l/${l.id}`} onMouseEnter={() => void l.load?.()} className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-raised/60">
-                            {row}
-                          </Link>
-                        ) : (
-                          <div className="flex items-center gap-3 px-2 py-2">{row}</div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+              <div className="expand" data-open={expanded} inert={!expanded}>
+                <div>
+                  {(
+                    <Trail
+                      className="mb-6 mt-2"
+                      lessons={st.lessons}
+                      numberOf={(l) => st.lessons.indexOf(l) + 1}
+                      colorOf={(l) => trackById(l.track)?.color ?? "var(--color-dim)"}
+                      nextId={next?.id}
+                    />
+                  )}
+                </div>
+              </div>
             </li>
           );
         })}

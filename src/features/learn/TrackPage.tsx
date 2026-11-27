@@ -119,27 +119,10 @@ const ROW = 92;
 
 function Path({ track }: { track: Track }) {
   const data = useData();
-  const phone = useIsPhone();
   const topics = useMemo(() => [...new Set(track.lessons.map((l) => l.topic).filter((t): t is string => !!t))], [track]);
   const [topic, setTopic] = useState<string | null>(null);
   const shown = topic ? track.lessons.filter((l) => l.topic === topic) : track.lessons;
-  const amp = phone ? 22 : 70;
-  const nodeX = (i: number) => Math.round(Math.sin(i * 0.95) * amp);
   const firstUnstarted = shown.find((l) => l.ready && !data.reviews[l.id] && data.progress[l.id]?.status !== "done");
-  const width = phone ? 96 : 200;
-  const cx0 = width / 2;
-
-  // плавная кривая через центры узлов
-  const d = shown
-    .map((_, i) => {
-      const x = cx0 + nodeX(i);
-      const y = i * ROW + 30;
-      if (i === 0) return `M ${x} ${y}`;
-      const px = cx0 + nodeX(i - 1);
-      const py = (i - 1) * ROW + 30;
-      return `C ${px} ${py + ROW / 2}, ${x} ${y - ROW / 2}, ${x} ${y}`;
-    })
-    .join(" ");
 
   return (
     <div>
@@ -159,14 +142,48 @@ function Path({ track }: { track: Track }) {
         </div>
       )}
       <Legend />
-      <div className="relative mt-4" style={{ height: shown.length * ROW }}>
-        <svg className="pointer-events-none absolute left-0 top-0" width={width} height={shown.length * ROW} aria-hidden>
-          <path d={d} fill="none" stroke="var(--color-line-strong)" strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" />
-        </svg>
-        {shown.map((l, i) => (
-          <PathNode key={l.id} lesson={l} index={track.lessons.indexOf(l)} slot={i} trackColor={track.color} x={cx0 + nodeX(i)} isNext={l.id === firstUnstarted?.id} labelLeft={width + 8} size={phone ? 48 : 58} />
-        ))}
-      </div>
+      <Trail className="mt-4" lessons={shown} numberOf={(l) => track.lessons.indexOf(l) + 1} colorOf={() => track.color} nextId={firstUnstarted?.id} />
+    </div>
+  );
+}
+
+/** Тропа как в Duolingo: узлы змейкой, пунктир между ними. Общая для трека и «Моего пути». */
+export function Trail({
+  lessons,
+  numberOf,
+  colorOf,
+  nextId,
+  className,
+}: {
+  lessons: Lesson[];
+  numberOf: (l: Lesson) => number;
+  colorOf: (l: Lesson) => string;
+  nextId?: string;
+  className?: string;
+}) {
+  const phone = useIsPhone();
+  const amp = phone ? 22 : 70;
+  const nodeX = (i: number) => Math.round(Math.sin(i * 0.95) * amp);
+  const width = phone ? 96 : 200;
+  const cx0 = width / 2;
+  const d = lessons
+    .map((_, i) => {
+      const x = cx0 + nodeX(i);
+      const y = i * ROW + 30;
+      if (i === 0) return `M ${x} ${y}`;
+      const px = cx0 + nodeX(i - 1);
+      const py = (i - 1) * ROW + 30;
+      return `C ${px} ${py + ROW / 2}, ${x} ${y - ROW / 2}, ${x} ${y}`;
+    })
+    .join(" ");
+  return (
+    <div className={cx("relative", className)} style={{ height: lessons.length * ROW }}>
+      <svg className="pointer-events-none absolute left-0 top-0" width={width} height={lessons.length * ROW} aria-hidden>
+        <path d={d} fill="none" stroke="var(--color-line-strong)" strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" />
+      </svg>
+      {lessons.map((l, i) => (
+        <PathNode key={l.id} lesson={l} index={numberOf(l) - 1} slot={i} trackColor={colorOf(l)} x={cx0 + nodeX(i)} isNext={l.id === nextId} labelLeft={width + 8} size={phone ? 48 : 58} />
+      ))}
     </div>
   );
 }
@@ -203,11 +220,11 @@ function PathNode({ lesson, index, slot, x, isNext, labelLeft, size, trackColor 
   const node = (
     <div
       className={cx(
-        "relative flex items-center justify-center rounded-full border-[3px] font-mono text-[15px] font-semibold transition",
-       
+        "trail-node relative flex items-center justify-center rounded-full border-[3px] font-mono text-[15px] font-semibold",
         m.heat === "due" && "anim-pulse-ring",
       )}
       style={{
+        ["--c" as string]: !lesson.ready ? "var(--color-line)" : m.heat !== "none" ? heatColor(m) : isNext ? "var(--color-accent)" : st === "doing" ? "var(--color-blue)" : "var(--color-dim)",
         width: size,
         height: size,
         borderColor: !lesson.ready ? "var(--color-line)" : m.heat !== "none" ? heatColor(m) : isNext ? "var(--color-accent)" : st === "doing" ? "var(--color-blue)" : "var(--color-line-strong)",
@@ -221,7 +238,7 @@ function PathNode({ lesson, index, slot, x, isNext, labelLeft, size, trackColor 
       ) : m.heat !== "none" ? (
         <Check className="size-6" style={{ color: heatColor(m) }} strokeWidth={2.6} />
       ) : (
-        <span className={isNext ? "text-accent" : "text-dim"}>{index + 1}</span>
+        <span className={cx("transition-colors", isNext ? "text-accent" : "text-dim group-hover:text-ink")}>{index + 1}</span>
       )}
       {m.total > 0 && (
         <span
@@ -237,7 +254,7 @@ function PathNode({ lesson, index, slot, x, isNext, labelLeft, size, trackColor 
 
   const label = (
     <div className="min-w-0">
-      <div className={cx("flex items-start gap-2 text-[15px] font-medium leading-snug", lesson.ready ? "text-ink" : "text-mute")}>
+      <div className={cx("trail-title flex items-start gap-2 text-[15px] font-medium leading-snug transition-colors", lesson.ready ? "text-dim" : "text-mute", isNext && "text-ink")}>
         <LessonIcon id={lesson.id} trackColor={lesson.ready ? trackColor : "var(--color-mute)"} className="mt-[3px] size-4 shrink-0" />
         <span className="min-w-0">{lesson.title}</span>
       </div>

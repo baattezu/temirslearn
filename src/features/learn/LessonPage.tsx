@@ -101,26 +101,42 @@ export function LessonPage() {
             </section>
           )}
 
-          <div className="mt-12 grid gap-3 border-t border-line pt-6">
+          <div className="mt-12 border-t border-line pt-6">
             {done ? (
               <MasteryPanel lessonId={lesson.id} title={lesson.title} summary={lesson.summary} questions={questions} />
             ) : (
-              <Button variant="primary" size="lg" block icon={<Check className="size-4" />} onClick={() => setStatus(lesson.id, "done")}>
-                Прошёл урок
-              </Button>
+              <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:p-5">
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium text-ink">Дочитал до конца?</div>
+                  <div className="mt-0.5 text-[13.5px] text-mute">Отметь урок — тема попадёт в повторение, и завтра я спрошу её у тебя.</div>
+                </div>
+                <Button variant="primary" icon={<Check className="size-4" />} onClick={() => setStatus(lesson.id, "done")} className="max-sm:w-full">
+                  Урок пройден
+                </Button>
+              </div>
             )}
-            <div className="grid grid-cols-2 gap-3">
+            <nav className="mt-6 grid grid-cols-2 gap-6 text-[14px]">
               {prev ? (
-                <Link to={`/l/${prev.id}`} className="flex min-h-14 items-center gap-2 rounded-xl border border-line p-3 text-[13px] text-dim hover:border-line-strong hover:text-ink">
-                  <ChevronLeft className="size-4 shrink-0" /> <span className="line-clamp-2">{prev.title}</span>
+                <Link to={`/l/${prev.id}`} className="tap group min-w-0">
+                  <span className="flex items-center gap-1 text-[12.5px] text-mute">
+                    <ChevronLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" /> Назад
+                  </span>
+                  <span className="mt-0.5 line-clamp-2 text-dim transition-colors group-hover:text-ink">{prev.title}</span>
                 </Link>
-              ) : <span />}
+              ) : (
+                <span />
+              )}
               {next ? (
-                <Link to={`/l/${next.id}`} className="flex min-h-14 items-center justify-end gap-2 rounded-xl border border-line p-3 text-right text-[13px] text-dim hover:border-line-strong hover:text-ink">
-                  <span className="line-clamp-2">{next.title}</span> <ChevronRight className="size-4 shrink-0" />
+                <Link to={`/l/${next.id}`} className="tap group min-w-0 text-right">
+                  <span className="flex items-center justify-end gap-1 text-[12.5px] text-mute">
+                    Дальше <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                  <span className="mt-0.5 line-clamp-2 text-dim transition-colors group-hover:text-ink">{next.title}</span>
                 </Link>
-              ) : <span />}
-            </div>
+              ) : (
+                <span />
+              )}
+            </nav>
           </div>
         </article>
 

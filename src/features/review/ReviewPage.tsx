@@ -9,11 +9,13 @@ import { LESSONS, TRACKS, trackById, type Lesson } from "../../content/catalog";
 import { lessonQuestions, type QA } from "../../content/questions";
 import { LEVELS, dueLessons, heatColor, heatOpacity, indexOf, masteryOf } from "../../lib/mastery";
 import { Button } from "../../ui/Button";
+import { cx } from "../../ui/cx";
 import { Markdown } from "../../ui/Markdown";
 import { Segmented } from "../../ui/Segmented";
 import { TrackIcon } from "../../ui/TrackIcon";
 
-export function ReviewPage() {
+/** Очередь повторения с карточками — встраивается в «Сегодня», «Практику» и страницу повторения. */
+export function ReviewSession({ compact }: { compact?: boolean }) {
   const data = useData();
   // очередь фиксируем на входе, чтобы карточки не прыгали после оценки
   const [queue, setQueue] = useState<string[] | null>(null);
@@ -22,8 +24,40 @@ export function ReviewPage() {
   }, [data, queue]);
   const [pos, setPos] = useState(0);
   const current = queue?.[pos];
-
   const started = LESSONS.filter((l) => l.ready && data.reviews[l.id]);
+  if (current) return <ReviewCard key={current} lessonId={current} n={pos + 1} of={queue!.length} onNext={() => setPos((p) => p + 1)} />;
+  const soon = started
+    .map((l) => ({ l, m: masteryOf(l.id, data) }))
+    .filter((x) => x.m.due)
+    .sort((a, b) => a.m.due! - b.m.due!)
+    .slice(0, 3);
+  return (
+    <div className={cx("rounded-2xl border border-line bg-surface text-center", compact ? "px-4 py-6" : "px-5 py-10")}>
+      <PartyPopper className="mx-auto size-7 text-accent" />
+      <div className="mt-2.5 text-[16px] font-semibold text-ink">{started.length ? "На сегодня всё повторено" : "Повторять пока нечего"}</div>
+      <div className="mx-auto mt-1 max-w-sm text-[13.5px] text-mute">
+        {started.length ? "Темы снова пожелтеют, когда подойдёт срок." : "Пройди первый урок — он появится здесь завтра."}
+      </div>
+      {soon.length > 0 && (
+        <ul className="mx-auto mt-4 grid max-w-sm gap-1 text-left text-[13px]">
+          {soon.map(({ l, m }) => {
+            const days = Math.max(0, Math.round((m.due! - Date.now()) / 86_400_000));
+            return (
+              <li key={l.id} className="flex items-center gap-2">
+                <span className="size-2 shrink-0 rounded-full" style={{ background: heatColor(m) }} />
+                <span className="min-w-0 flex-1 truncate text-dim">{l.title}</span>
+                <span className="shrink-0 font-mono text-[11.5px] text-mute">{days ? `через ${days} д` : "сегодня"}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function ReviewPage() {
+  const data = useData();
   const idx = indexOf(LESSONS, data);
 
   return (
@@ -37,17 +71,7 @@ export function ReviewPage() {
       <div className="grid max-w-3xl gap-6 px-5 pt-4 md:px-10">
         <ModeSwitch />
 
-        {current ? (
-          <ReviewCard key={current} lessonId={current} n={pos + 1} of={queue!.length} onNext={() => setPos((p) => p + 1)} />
-        ) : (
-          <div className="flex flex-col items-center rounded-2xl border border-line bg-surface px-5 py-10 text-center">
-            <PartyPopper className="size-8 text-accent" />
-            <div className="mt-3 text-[17px] font-semibold text-ink">{queue && queue.length ? "На сегодня всё повторено" : "Повторять пока нечего"}</div>
-            <div className="mt-1 max-w-sm text-[14px] text-mute">
-              {started.length ? "Темы снова пожелтеют, когда подойдёт срок. Я напомню." : "Пройди первый урок — он появится здесь завтра."}
-            </div>
-          </div>
-        )}
+        <ReviewSession />
 
         <section>
           <div className="mb-3 flex items-baseline justify-between">
