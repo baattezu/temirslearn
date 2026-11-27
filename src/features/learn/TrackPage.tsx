@@ -24,7 +24,7 @@ export function TrackPage() {
   const track = trackById(trackId);
   const data = useData();
   const [sp, setSp] = useSearchParams();
-  if (!track) return <Navigate to="/tracks" replace />;
+  if (!track) return <Navigate to="/learn?tab=all" replace />;
 
   const gens = GENS.filter((g) => g.lesson.startsWith(`${track.id}/`));
   const tabs: { value: Tab; label: string }[] = [
@@ -45,7 +45,7 @@ export function TrackPage() {
           </span>
         }
         eyebrow={groupById(track.group)?.title}
-        back="/tracks"
+        back="/learn?tab=all"
       >
         <p className="mt-2 max-w-2xl text-[15px] text-mute">{track.blurb}</p>
       </PageHeader>
@@ -69,7 +69,7 @@ export function TrackPage() {
           {tab === "practice" && (
             <div className="grid gap-2.5 sm:grid-cols-2">
               {gens.map((g) => (
-                <Link key={g.id} to={`/practice/${g.id}`} className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-line-strong">
+                <Link key={g.id} to={`/math/${g.id}`} className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-line-strong">
                   <div className="min-w-0 flex-1">
                     <div className="font-medium text-ink">{g.title}</div>
                     <div className="text-[12.5px] text-mute">
@@ -96,7 +96,7 @@ function IndexBar({ value, track }: { value: number; track: Track }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Индекс понимания</div>
+        <div className="text-[13px] text-mute">Индекс понимания</div>
         <div className="font-mono text-[22px] font-semibold tabular-nums text-ink">{pct}</div>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
@@ -204,7 +204,7 @@ function PathNode({ lesson, index, slot, x, isNext, labelLeft, size, trackColor 
     <div
       className={cx(
         "relative flex items-center justify-center rounded-full border-[3px] font-mono text-[15px] font-semibold transition",
-        lesson.ready && "group-hover:scale-105",
+       
         m.heat === "due" && "anim-pulse-ring",
       )}
       style={{
@@ -276,9 +276,9 @@ function PathNode({ lesson, index, slot, x, isNext, labelLeft, size, trackColor 
 }
 
 function NodeStatus({ m, ready, isNext }: { m: Mastery; ready: boolean; isNext: boolean }) {
-  if (!ready) return <div className="mt-1 font-mono text-[11px] uppercase tracking-wider text-mute">скоро</div>;
+  if (!ready) return <div className="mt-1 text-[12.5px] text-mute">скоро</div>;
   if (m.heat === "none")
-    return isNext ? <div className="mt-1 font-mono text-[11px] uppercase tracking-wider text-accent">начать →</div> : null;
+    return isNext ? <div className="mt-1 text-[12.5px] text-accent">начать →</div> : null;
   const days = m.due ? Math.round((m.due - Date.now()) / 86_400_000) : 0;
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-[11px] text-mute">
@@ -344,7 +344,7 @@ function Related({ track }: { track: Track }) {
     <div className="mt-10 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
       {rel.needs.length > 0 && (
         <div>
-          <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+          <div className="mb-2 flex items-center gap-1.5 text-[13px] text-mute">
             <ArrowLeft className="size-3" /> Опирается на
           </div>
           <div className="flex flex-wrap gap-2">{rel.needs.map(chip)}</div>
@@ -352,7 +352,7 @@ function Related({ track }: { track: Track }) {
       )}
       {rel.feeds.length > 0 && (
         <div>
-          <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+          <div className="mb-2 flex items-center gap-1.5 text-[13px] text-mute">
             Пригодится в <ArrowRight className="size-3" />
           </div>
           <div className="flex flex-wrap gap-2">{rel.feeds.map(chip)}</div>

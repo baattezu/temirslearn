@@ -73,7 +73,7 @@ export function Kbd({ children }: { children: ReactNode }) {
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="font-mono text-[12px] font-medium uppercase tracking-[0.12em] text-mute">{children}</h2>
+      <h2 className="text-[15px] font-semibold text-ink">{children}</h2>
       {action}
     </div>
   );

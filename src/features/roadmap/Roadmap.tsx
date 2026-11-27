@@ -53,7 +53,7 @@ export function RoadmapsPage() {
 
   return (
     <div className="pb-12">
-      <PageHeader title="Роадмапы" eyebrow="Профессии" />
+      <PageHeader title="Профессии" back="/learn" />
       <div className="px-5 pt-1 md:hidden">
         <p className="text-[14px] text-mute">Профессия = этапы из сегментов. Сегменты общие: пройденное засчитывается во всех профессиях сразу.</p>
       </div>
@@ -197,8 +197,8 @@ export function RoadmapPage() {
     <div className="pb-14">
       <PageHeader
         title={p.title}
-        eyebrow="Роадмап"
-        back="/roadmaps"
+        eyebrow="Профессия"
+        back="/learn"
         actions={
           <>
             {p.id !== primary && (
@@ -226,13 +226,13 @@ export function RoadmapPage() {
         {next && (
           <Link to={`/l/${next.id}`} className="group mt-5 flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition hover:border-line-strong">
             <div className="min-w-0 flex-1">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: p.color }}>
+              <div className="text-[13px]" style={{ color: p.color }}>
                 Дальше по роадмапу · {trackById(next.track)?.title}
               </div>
               <div className="mt-1 font-semibold text-ink">{next.title}</div>
               <div className="line-clamp-1 text-[13px] text-mute">{next.summary}</div>
             </div>
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition group-hover:scale-105">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-bg">
               <Play className="ml-0.5 size-4" fill="currentColor" />
             </div>
           </Link>

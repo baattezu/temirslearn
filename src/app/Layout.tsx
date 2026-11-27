@@ -1,25 +1,25 @@
-import { BookOpen, ChevronDown, Settings, ChevronLeft, Code2, House, LogOut, Map as MapIcon, Mic, NotebookPen, PencilRuler, Repeat } from "lucide-react";
+import { BookOpen, ChevronLeft, Dumbbell, LogOut, NotebookPen, Settings, Sun } from "lucide-react";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
-import { GROUPS, trackById } from "../content/catalog";
-import { dueLessons, heatColor, heatOpacity, indexOf, masteryOf } from "../lib/mastery";
+import { trackById } from "../content/catalog";
+import { dueLessons, heatColor, heatOpacity, masteryOf } from "../lib/mastery";
 import { TrackIcon } from "../ui/TrackIcon";
 import { Assistant } from "./Assistant";
 import { api } from "../lib/api";
-import { useIsPhone, useLocalStorage } from "../lib/hooks";
+import { useIsPhone } from "../lib/hooks";
 import { cx } from "../ui/cx";
 import { IconButton } from "../ui/Button";
 import { useData } from "./data";
 
+// Четыре раздела — всё остальное живёт внутри них (design.md § Navigation)
 const NAV = [
-  { to: "/", label: "Главная", icon: House, end: true },
-  { to: "/roadmaps", label: "Роадмап", icon: MapIcon },
-  { to: "/tracks", label: "Треки", icon: BookOpen },
-  { to: "/problems", label: "Задачи", icon: Code2 },
-  { to: "/interview", label: "Интервью", icon: Mic },
-  { to: "/notes", label: "Заметки", icon: NotebookPen },
+  { to: "/", label: "Сегодня", icon: Sun, end: true, match: [] as string[] },
+  { to: "/learn", label: "Учиться", icon: BookOpen, match: ["/learn", "/roadmaps", "/t/", "/l/"] },
+  { to: "/practice", label: "Практика", icon: Dumbbell, match: ["/practice", "/problems", "/math", "/review", "/interview"] },
+  { to: "/notes", label: "Заметки", icon: NotebookPen, match: ["/notes"] },
 ];
-const ROOTS = new Set(NAV.map((n) => n.to));
+const ROOTS = new Set(["/", "/learn", "/practice", "/notes"]);
+const isActiveSection = (pathname: string, n: (typeof NAV)[number]) => (n.end ? pathname === "/" : n.match.some((m) => pathname.startsWith(m)));
 
 export function Layout() {
   const phone = useIsPhone();
@@ -45,6 +45,7 @@ export function Layout() {
 
 function Sidebar() {
   const data = useData();
+  const { pathname } = useLocation();
   const due = useMemo(() => dueLessons(data).length, [data]);
   const logout = async () => {
     await api("/auth/logout", { method: "POST" }).catch(() => {});
@@ -54,34 +55,34 @@ function Sidebar() {
     <aside className="fixed inset-y-0 left-0 flex w-[248px] flex-col border-r border-line bg-surface/60">
       <Link to="/" className="flex h-16 shrink-0 items-center gap-2.5 px-5">
         <img src="/favicon.svg" alt="" className="size-7" />
-        <span className="font-mono text-[13px] font-semibold tracking-[0.16em] text-ink">TEMIRSLEARN</span>
+        <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">temirslearn</span>
       </Link>
       <nav className="grid gap-0.5 px-3">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cx(
-                "flex h-9 items-center gap-3 rounded-lg px-2.5 text-[14px] transition",
-                isActive ? "bg-raised font-medium text-ink" : "text-dim hover:bg-raised/60 hover:text-ink",
-              )
-            }
-          >
-            <Icon className="size-[18px]" strokeWidth={1.8} />
-            {label}
-          </NavLink>
-        ))}
+        {NAV.map((n) => {
+          const active = isActiveSection(pathname, n);
+          const Icon = n.icon;
+          return (
+            <Link
+              key={n.to}
+              to={n.to}
+              className={cx(
+                "flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] transition-colors",
+                active ? "bg-raised font-medium text-ink" : "text-dim hover:bg-raised/60 hover:text-ink",
+              )}
+            >
+              <Icon className="size-[18px]" strokeWidth={1.8} />
+              {n.label}
+              {n.to === "/practice" && due > 0 && (
+                <span className="ml-auto rounded-full bg-amber/15 px-1.5 font-mono text-[11px] text-amber" title="тем пора повторить">
+                  {due}
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
-      <nav className="mt-1 grid gap-0.5 px-3">
-        <SideLink to="/review" icon={<Repeat className="size-[18px]" strokeWidth={1.8} />} label="Повторение" badge={due || undefined} />
-        <SideLink to="/practice" icon={<PencilRuler className="size-[18px]" strokeWidth={1.8} />} label="Тренажёр" />
-      </nav>
-      <div className="mt-5 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-        {GROUPS.map((g) => (
-          <SideGroup key={g.id} id={g.id} title={g.title} trackIds={g.tracks} />
-        ))}
+      <div className="mt-7 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+        <StudyingNow />
       </div>
       <div className="flex items-center justify-between border-t border-line px-3 py-2.5">
         <NavLink
@@ -100,103 +101,69 @@ function Sidebar() {
   );
 }
 
-function SideLink({ to, icon, label, badge }: { to: string; icon: ReactNode; label: string; badge?: number }) {
-  return (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        cx(
-          "flex h-9 items-center gap-3 rounded-lg px-2.5 text-[14px] transition",
-          isActive ? "bg-raised font-medium text-ink" : "text-dim hover:bg-raised/60 hover:text-ink",
-        )
-      }
-    >
-      {icon}
-      {label}
-      {badge !== undefined && (
-        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1 font-mono text-[11px] font-bold text-bg">{badge}</span>
-      )}
-    </NavLink>
-  );
-}
-
-/** Группа треков в сайдбаре: сворачивается, у каждого трека иконка и полоска свежести. */
-function SideGroup({ id, title, trackIds }: { id: string; title: string; trackIds: string[] }) {
+/** «Сейчас изучаю»: треки, в которых недавно что-то делал, — вместо списка всех 26. */
+function StudyingNow() {
   const data = useData();
   const { pathname } = useLocation();
-  const [collapsed, setCollapsed] = useLocalStorage<Record<string, boolean>>("tl.sidebar.collapsed", {});
-  const tracks = trackIds.map(trackById).filter((t) => !!t);
-  const activeInside = tracks.some((t) => pathname === `/t/${t.id}` || pathname.startsWith(`/l/${t.id}/`));
-  const isCollapsed = collapsed[id] && !activeInside;
-  const groupIdx = Math.round(indexOf(tracks.flatMap((t) => t.lessons), data) * 100);
+  const recent = useMemo(() => {
+    const last = new Map<string, number>();
+    for (const [id, v] of Object.entries(data.progress)) {
+      const t = id.split("/")[0];
+      last.set(t, Math.max(last.get(t) ?? 0, v.at));
+    }
+    for (const [id, r] of Object.entries(data.reviews)) {
+      const t = id.split("/")[0];
+      last.set(t, Math.max(last.get(t) ?? 0, r.last));
+    }
+    return [...last.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => trackById(id)).filter((t) => !!t);
+  }, [data.progress, data.reviews]);
+  if (!recent.length) return null;
   return (
-    <div className="mb-1">
-      <button
-        type="button"
-        onClick={() => setCollapsed({ ...collapsed, [id]: !collapsed[id] })}
-        className="flex h-8 w-full items-center gap-1.5 rounded-lg px-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-dim"
-      >
-        <ChevronDown className={cx("size-3 transition", isCollapsed && "-rotate-90")} />
-        <span className="truncate">{title}</span>
-        {groupIdx > 0 && <span className="ml-auto tabular-nums">{groupIdx}</span>}
-      </button>
-      {!isCollapsed &&
-        tracks.map((t) => {
-          const ready = t.lessons.filter((l) => l.ready);
-          return (
-            <NavLink
-              key={t.id}
-              to={`/t/${t.id}`}
-              className={({ isActive }) =>
-                cx(
-                  "group flex min-h-8 items-center gap-2.5 rounded-lg px-2.5 py-1 text-[13px] transition",
-                  isActive ? "bg-raised text-ink" : "text-dim hover:bg-raised/60 hover:text-ink",
-                )
-              }
-            >
-              <TrackIcon id={t.id} color={ready.length ? t.color : "var(--color-mute)"} className="size-4 shrink-0" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{t.title}</span>
-                {ready.some((l) => data.reviews[l.id]) && (
-                  <span className="mt-0.5 flex gap-[2px]">
-                    {t.lessons.map((l) => {
-                      const m = masteryOf(l.id, data);
-                      return (
-                        <span
-                          key={l.id}
-                          className="h-[3px] flex-1 rounded-full"
-                          style={{ background: m.heat === "none" ? "var(--color-line)" : heatColor(m), opacity: m.heat === "none" ? 1 : heatOpacity(m) }}
-                        />
-                      );
-                    })}
-                  </span>
-                )}
+    <div>
+      <div className="mb-1.5 px-3 text-[12.5px] text-mute">Сейчас изучаю</div>
+      {recent.map((t) => {
+        const active = pathname === `/t/${t.id}` || pathname.startsWith(`/l/${t.id}/`);
+        return (
+          <Link
+            key={t.id}
+            to={`/t/${t.id}`}
+            className={cx("flex min-h-9 items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13.5px] transition-colors", active ? "bg-raised text-ink" : "text-dim hover:bg-raised/60 hover:text-ink")}
+          >
+            <TrackIcon id={t.id} color={t.color} className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{t.title}</span>
+              <span className="mt-1 flex gap-[2px]">
+                {t.lessons.map((l) => {
+                  const m = masteryOf(l.id, data);
+                  return <span key={l.id} className="h-[3px] flex-1 rounded-full" style={{ background: m.heat === "none" ? "var(--color-line)" : heatColor(m), opacity: m.heat === "none" ? 1 : heatOpacity(m) }} />;
+                })}
               </span>
-              {!ready.length && <span className="font-mono text-[10px] uppercase text-mute">скоро</span>}
-            </NavLink>
-          );
-        })}
+            </span>
+          </Link>
+        );
+      })}
+      <Link to="/learn?tab=all" className="mt-1 flex h-9 items-center px-3 text-[13px] text-mute hover:text-ink">
+        Все треки →
+      </Link>
     </div>
   );
 }
 
 function TabBar() {
+  const { pathname } = useLocation();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-      <div className="grid h-16 grid-cols-6">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cx("flex flex-col items-center justify-center gap-1 text-[10.5px] transition", isActive ? "text-accent" : "text-mute")
-            }
-          >
-            <Icon className="size-[22px]" strokeWidth={1.8} />
-            {label}
-          </NavLink>
-        ))}
+      <div className="grid h-16 grid-cols-4">
+        {NAV.map((n) => {
+          const Icon = n.icon;
+          const active = isActiveSection(pathname, n);
+          return (
+            <Link key={n.to} to={n.to} className={cx("flex flex-col items-center justify-center gap-1 text-[11px] transition-colors", active ? "text-ink" : "text-mute")}>
+              <Icon className="size-[22px]" strokeWidth={active ? 2.2 : 1.8} />
+              {n.label}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );
@@ -234,9 +201,9 @@ export function PageHeader({
   }
   return (
     <header className="px-5 pb-2 pt-6 md:px-10 md:pt-10">
-      {eyebrow && <div className="mb-1.5 font-mono text-[11.5px] uppercase tracking-[0.14em] text-mute">{eyebrow}</div>}
+      {eyebrow && <div className="mb-1 text-[13.5px] text-mute">{eyebrow}</div>}
       <div className="flex items-start justify-between gap-4">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink md:text-[30px]">{title}</h1>
+        <h1 className="text-balance text-[27px] font-semibold leading-tight tracking-[-0.02em] text-ink md:text-[32px]">{title}</h1>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
       {children}

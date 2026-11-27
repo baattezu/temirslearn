@@ -216,7 +216,7 @@ function QuestionBlock({
     <div className="grid gap-5">
       <Card className="p-5 md:p-6">
         <div className="mb-2 flex items-center gap-2">
-          <span className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-mute">
+          <span className="text-[13px] text-mute">
             Вопрос {idx + 1}/{iv.questions.length} · {q.topic}
           </span>
           <IconButton label="Прочитать вслух" className="ml-auto -my-2 -mr-2" onClick={() => speak(q.q, iv.lang)}>
@@ -233,7 +233,7 @@ function QuestionBlock({
           <button
             type="button"
             onClick={startRec}
-            className="flex size-24 items-center justify-center rounded-full bg-accent text-accent-ink shadow-[0_0_0_8px_color-mix(in_oklab,var(--color-accent)_14%,transparent)] transition hover:scale-[1.03] active:scale-95"
+            className="flex size-24 items-center justify-center rounded-full bg-accent text-accent-ink shadow-[0_0_0_8px_color-mix(in_oklab,var(--color-accent)_14%,transparent)] transition active:scale-95"
             aria-label="Начать запись"
           >
             <Mic className="size-9" />
@@ -343,19 +343,19 @@ function GradeCard({ grade, transcript, expects }: { grade: Grade; transcript: s
         <List title="Ошибки" items={grade.wrong} cls="text-bad" mark="!" />
         {grade.delivery && (
           <div>
-            <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Подача</div>
+            <div className="mb-1 text-[13px] text-mute">Подача</div>
             <p className="text-[14.5px] leading-relaxed text-dim">{grade.delivery}</p>
           </div>
         )}
         {grade.followup && (
           <div className="rounded-xl border border-blue/25 bg-blue/[0.06] p-3.5">
-            <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.12em] text-blue">Интервьюер спросил бы дальше</div>
+            <div className="mb-1 text-[13px] text-blue">Интервьюер спросил бы дальше</div>
             <p className="text-[14.5px] leading-relaxed text-ink">{grade.followup}</p>
           </div>
         )}
         <Collapsible open={showModel} onToggle={() => setShowModel(!showModel)} title="Сильный ответ">
           <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-dim">{grade.better_answer}</p>
-          <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Ключевые пункты</div>
+          <div className="mt-3 text-[13px] text-mute">Ключевые пункты</div>
           <ul className="mt-1 list-disc pl-5 text-[14px] text-dim">
             {expects.map((e) => (
               <li key={e}>{e}</li>
@@ -374,7 +374,7 @@ function List({ title, items, cls, mark }: { title: string; items: string[]; cls
   if (!items.length) return null;
   return (
     <div>
-      <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{title}</div>
+      <div className="mb-1 text-[13px] text-mute">{title}</div>
       <ul className="grid gap-1">
         {items.map((it, i) => (
           <li key={i} className="flex gap-2.5 text-[14.5px] leading-snug text-dim">
@@ -421,7 +421,7 @@ function SummaryCard({ summary }: { summary: Summary }) {
         <List title="Сильные стороны" items={summary.strengths} cls="text-ok" mark="+" />
         <List title="Пробелы" items={summary.gaps} cls="text-amber" mark="−" />
         <div className="md:col-span-2">
-          <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Что учить дальше</div>
+          <div className="mb-1 text-[13px] text-mute">Что учить дальше</div>
           <ol className="grid gap-1.5">
             {summary.study_plan.map((s, i) => (
               <li key={i} className="flex gap-3 text-[14.5px] leading-snug text-dim">

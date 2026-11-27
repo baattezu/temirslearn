@@ -2,27 +2,32 @@
 @import "katex/dist/katex.min.css";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Hallmark · genre: modern-minimal · design-system: design.md · designed-as-app */
+  --font-sans: "Onest", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-bg: #0b0d10;
-  --color-surface: #12151a;
-  --color-raised: #181c22;
-  --color-line: #242a33;
-  --color-line-strong: #333b47;
-  --color-ink: #e7e9ec;
-  --color-dim: #a3abb8;
-  --color-mute: #6f7887;
+  /* тёплые нейтрали с лёгким уклоном к акценту */
+  --color-bg: oklch(16.5% 0.006 75);
+  --color-surface: oklch(19.5% 0.007 75);
+  --color-raised: oklch(23% 0.008 75);
+  --color-line: oklch(29% 0.009 75);
+  --color-line-strong: oklch(36% 0.01 75);
+  --color-ink: oklch(94% 0.008 85);
+  --color-dim: oklch(77% 0.012 80);
+  --color-mute: oklch(59% 0.012 80);
 
-  --color-accent: #c6f36b;
-  --color-accent-ink: #12180a;
-  --color-blue: #6aa7ff;
-  --color-amber: #ffb35c;
-  --color-rose: #ff7a90;
-  --color-violet: #a78bfa;
-  --color-teal: #4fd6c4;
-  --color-ok: #6fdc8c;
-  --color-bad: #ff6b6b;
+  /* акцент — пшеница: прогресс, «ты здесь», фокус. Кнопки — цвета текста */
+  --color-accent: oklch(84% 0.09 82);
+  --color-accent-ink: oklch(22% 0.03 75);
+
+  /* смысловые и цвета областей — не акцент */
+  --color-blue: oklch(74% 0.12 252);
+  --color-amber: oklch(80% 0.13 65);
+  --color-rose: oklch(73% 0.14 15);
+  --color-violet: oklch(72% 0.12 295);
+  --color-teal: oklch(79% 0.1 180);
+  --color-ok: oklch(80% 0.14 150);
+  --color-bad: oklch(68% 0.18 25);
 }
 
 html {

@@ -1,28 +1,33 @@
-import { ChevronRight } from "lucide-react";
-import { Link } from "react-router";
-import { PageHeader } from "../../app/Layout";
+import { ChevronRight, Search } from "lucide-react";
+import { useState } from "react";
+import { Link, Navigate } from "react-router";
+import { Input } from "../../ui/Field";
 import { useData } from "../../app/data";
 import { GROUPS, trackById } from "../../content/catalog";
 import { heatColor, heatOpacity, indexOf, masteryOf } from "../../lib/mastery";
 import { TrackIcon } from "../../ui/TrackIcon";
 
-export function TracksPage() {
+/** Библиотека всех треков по группам, с поиском. Порядок групп — от «почему» к «как». */
+export function TracksLibrary() {
   const data = useData();
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const match = (id: string) => {
+    if (!needle) return true;
+    const t = trackById(id)!;
+    return t.title.toLowerCase().includes(needle) || t.blurb.toLowerCase().includes(needle) || t.lessons.some((l) => l.title.toLowerCase().includes(needle));
+  };
   return (
-    <div className="pb-12">
-      <PageHeader title="Треки" eyebrow="От «почему» к «как»">
-        <p className="mt-2 max-w-2xl text-[15px] text-mute">
-          Порядок не случайный: сначала история и математика, потом железо, алгоритмы и ремесло, и только потом языки — они лишь форма.
-        </p>
-      </PageHeader>
-      <div className="grid grid-cols-1 gap-8 px-5 pt-4 md:px-10">
-        {GROUPS.map((g, gi) => (
-          <section key={g.id}>
-            <h2 className="mb-3 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-mute">
-              <span className="text-line-strong">{String(gi + 1).padStart(2, "0")}</span> {g.title}
-            </h2>
+    <div className="grid grid-cols-1 gap-8">
+      <div className="relative md:max-w-sm">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-mute" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Тема, трек или урок" className="pl-10" />
+      </div>
+        {GROUPS.filter((g) => g.tracks.some(match)).map((g) => (
+          <section key={g.id} className="min-w-0">
+            <h2 className="mb-3 text-[15px] font-semibold text-ink">{g.title}</h2>
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
-              {g.tracks.map((id) => {
+              {g.tracks.filter(match).map((id) => {
                 const t = trackById(id)!;
                 const ready = t.lessons.filter((l) => l.ready).length;
                 const idx = Math.round(indexOf(t.lessons, data) * 100);
@@ -61,7 +66,10 @@ export function TracksPage() {
             </div>
           </section>
         ))}
-      </div>
     </div>
   );
+}
+
+export function TracksPage() {
+  return <Navigate to="/learn?tab=all" replace />;
 }

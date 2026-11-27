@@ -46,7 +46,7 @@ export function LessonPage() {
     if (lesson?.ready && !status) void setStatus(lesson.id, "doing");
   }, [lesson, status, setStatus]);
 
-  if (!lesson || !track || !lesson.ready) return <Navigate to={track ? `/t/${track.id}` : "/tracks"} replace />;
+  if (!lesson || !track || !lesson.ready) return <Navigate to={track ? `/t/${track.id}` : "/learn?tab=all"} replace />;
 
   const ready = track.lessons.filter((l) => l.ready);
   const pos = ready.findIndex((l) => l.id === lesson.id);
@@ -78,7 +78,7 @@ export function LessonPage() {
         <article className="min-w-0 max-w-[720px] flex-1 pt-4">
           {phone && (
             <div className="mb-4">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: track.color }}>{track.title}</div>
+              <div className="text-[13px]" style={{ color: track.color }}>{track.title}</div>
               <h1 className="mt-1 text-[24px] font-semibold leading-tight tracking-tight text-ink">{lesson.title}</h1>
             </div>
           )}
@@ -126,7 +126,7 @@ export function LessonPage() {
 
         {!phone && (
           <aside className="sticky top-6 hidden h-[calc(100dvh-48px)] w-[340px] shrink-0 flex-col pt-4 xl:flex">
-            <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Мой конспект</div>
+            <div className="mb-2 text-[13px] text-mute">Мой конспект</div>
             <LessonNotes lessonId={lesson.id} title={lesson.title} />
           </aside>
         )}
@@ -166,7 +166,7 @@ function LessonNotes({ lessonId, title }: { lessonId: string; title: string }) {
 function BeforeReading({ questions }: { questions: QA[] }) {
   return (
     <div className="not-prose mb-8 rounded-2xl border border-blue/25 bg-blue/[0.04] p-4 sm:p-5">
-      <div className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-blue">
+      <div className="mb-2 flex items-center gap-2 text-[13px] text-blue">
         <HelpCircle className="size-3.5" /> До чтения — попробуй ответить
       </div>
       <ol className="grid list-decimal gap-1.5 pl-5 text-[15px] leading-snug text-ink marker:font-mono marker:text-[12px] marker:text-mute">

@@ -54,7 +54,7 @@ export function NotesPage() {
     <div className="pb-12">
       <PageHeader
         title="Заметки"
-        eyebrow="Вместо Obsidian"
+        eyebrow="Свои конспекты и связи между ними"
         actions={
           <Button variant="primary" size={phone ? "sm" : "md"} icon={<Plus className="size-4" />} onClick={() => setOpenId("new")}>
             Новая

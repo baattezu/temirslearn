@@ -337,7 +337,7 @@ function History({ problem, onLoad }: { problem: Problem; onLoad: (code: string,
   if (!data?.length) return <div className="mt-6 text-[13px] text-mute">Попыток пока нет.</div>;
   return (
     <div className="mt-6">
-      <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Попытки</div>
+      <div className="mb-2 text-[13px] text-mute">Попытки</div>
       <div className="grid gap-1.5">
         {data.map((s) => (
           <button

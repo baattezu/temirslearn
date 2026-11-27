@@ -28,7 +28,7 @@ export function ReviewPage() {
 
   return (
     <div className="pb-16">
-      <PageHeader title="Повторение" eyebrow="Интервальные повторы" back="/">
+      <PageHeader title="Повторение" back="/practice">
         <p className="mt-2 max-w-2xl text-[15px] text-mute">
           Пройденная тема горит зелёным, со временем желтеет и сереет — это кривая забывания. Повтори вовремя, и следующий интервал станет длиннее.
         </p>
@@ -51,7 +51,7 @@ export function ReviewPage() {
 
         <section>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-mono text-[12px] uppercase tracking-[0.12em] text-mute">Все пройденные темы</h2>
+            <h2 className="text-[15px] font-semibold text-ink">Все пройденные темы</h2>
             <span className="font-mono text-[12px] text-mute">общий индекс {Math.round(idx * 100)}</span>
           </div>
           <HeatGrid />
@@ -66,7 +66,7 @@ function ModeSwitch() {
   const m = SRS_MODES.find((x) => x.id === mode)!;
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
-      <div className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Режим интервалов</div>
+      <div className="mb-2.5 text-[13px] text-mute">Режим интервалов</div>
       <Segmented<SrsMode>
         block
         value={mode}
@@ -100,7 +100,7 @@ function ReviewCard({ lessonId, n, of, onNext }: { lessonId: string; n: number; 
 
   return (
     <div className="anim-fade rounded-2xl border border-line bg-surface p-4 sm:p-5">
-      <div className="mb-1 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.12em]">
+      <div className="mb-1 flex items-center justify-between gap-3 text-[13px]">
         <span className="flex items-center gap-1.5" style={{ color: track.color }}>
           <TrackIcon id={track.id} color={track.color} className="size-3.5" /> {track.title}
         </span>
@@ -181,7 +181,7 @@ export function HeatGrid({ lessons }: { lessons?: Lesson[] }) {
                   key={l.id}
                   to={`/l/${l.id}`}
                   title={`${l.title} · ${LEVELS[m.level]} · свежесть ${Math.round(m.fresh * 100)}% · ×${m.total}`}
-                  className="flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 font-mono text-[11px] font-bold text-bg transition hover:scale-110"
+                  className="flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 font-mono text-[11px] font-bold text-bg transition-opacity hover:opacity-80"
                   style={{ background: heatColor(m), opacity: heatOpacity(m) }}
                 >
                   {m.total}

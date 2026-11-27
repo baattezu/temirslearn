@@ -8,7 +8,9 @@ import { LearnPreview } from "./features/auth/Preview";
 import { Home } from "./features/home/Home";
 import { InterviewHome } from "./features/interview/InterviewHome";
 import { TrackPage } from "./features/learn/TrackPage";
+import { LearnPage } from "./features/learn/LearnPage";
 import { TracksPage } from "./features/learn/TracksPage";
+import { LegacyMathRedirect, PracticeHub } from "./features/practice/PracticeHub";
 import { ProblemsPage } from "./features/problems/ProblemsPage";
 import { RoadmapPage, RoadmapsPage } from "./features/roadmap/Roadmap";
 import { api, setUnauthorizedHandler } from "./lib/api";
@@ -30,6 +32,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: "/", element: <Home /> },
+      { path: "/learn", element: <LearnPage /> },
       { path: "/roadmaps", element: <RoadmapsPage /> },
       { path: "/roadmaps/:profId", element: <RoadmapPage /> },
       { path: "/tracks", element: <TracksPage /> },
@@ -40,8 +43,10 @@ const router = createBrowserRouter([
       { path: "/interview", element: <InterviewHome /> },
       { path: "/interview/:id", element: page(() => import("./features/interview/InterviewSession"), "InterviewSession") },
       { path: "/review", element: page(() => import("./features/review/ReviewPage"), "ReviewPage") },
-      { path: "/practice", element: page(() => import("./features/practice/Practice"), "PracticeList") },
-      { path: "/practice/:genId", element: page(() => import("./features/practice/Practice"), "PracticePage") },
+      { path: "/practice", element: <PracticeHub /> },
+      { path: "/practice/:genId", element: <LegacyMathRedirect /> },
+      { path: "/math", element: page(() => import("./features/practice/Practice"), "PracticeList") },
+      { path: "/math/:genId", element: page(() => import("./features/practice/Practice"), "PracticePage") },
       { path: "/settings", element: page(() => import("./features/settings/SettingsPage"), "SettingsPage") },
       { path: "/notes", element: page(() => import("./features/notes/NotesPage"), "NotesPage") },
       { path: "*", element: <Home /> },

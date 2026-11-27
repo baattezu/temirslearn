@@ -30,7 +30,7 @@ export function PracticeList() {
   }, []);
   return (
     <div className="pb-12">
-      <PageHeader title="Тренажёр" eyebrow="Решаем на бумаге" back="/">
+      <PageHeader title="Математика на бумаге" back="/practice">
         <p className="mt-2 max-w-2xl text-[15px] text-mute">
           Сначала разбор метода, как на лекции, потом пример по шагам, потом свои задачи без конца. Решаешь в тетради, вписываешь ответ.
           Не сошлось — фотографируешь решение, и ИИ показывает, на каком шаге ошибка.
@@ -41,14 +41,14 @@ export function PracticeList() {
           const t = trackById(tid);
           return (
             <section key={tid}>
-              <h2 className="mb-3 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-mute">
+              <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-ink">
                 <TrackIcon id={tid} className="size-4" color={t?.color} /> {t?.title}
               </h2>
               <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                 {gens.map((g) => {
                   const s = practice[g.id];
                   return (
-                    <Link key={g.id} to={`/practice/${g.id}`} className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-line-strong">
+                    <Link key={g.id} to={`/math/${g.id}`} className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-line-strong">
                       <div className="min-w-0 flex-1">
                         <div className="font-medium text-ink">{g.title}</div>
                         <div className="mt-0.5 truncate text-[12.5px] text-mute">{lessonById(g.lesson)?.title}</div>
@@ -75,16 +75,16 @@ export function PracticeList() {
 export function PracticePage() {
   const { genId = "" } = useParams();
   const gen = genById(genId);
-  if (!gen) return <Navigate to="/practice" replace />;
+  if (!gen) return <Navigate to="/math" replace />;
   const lesson = lessonById(gen.lesson);
   const track = lesson && trackById(lesson.track);
   return (
     <div className="pb-16">
       <PageHeader
-        back="/practice"
+        back="/math"
         title={gen.title}
         eyebrow={
-          <Link to="/practice" className="hover:text-ink">
+          <Link to="/math" className="hover:text-ink">
             Тренажёр · {track?.title}
           </Link>
         }
@@ -109,10 +109,10 @@ export function PracticeInline({ gen: id }: { gen: string }) {
     <div className="not-prose my-8 rounded-2xl border border-violet/30 bg-violet/[0.04] p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-violet">Реши на бумаге</div>
+          <div className="text-[13px] text-violet">Реши на бумаге</div>
           <div className="mt-0.5 font-medium text-ink">{gen.title}</div>
         </div>
-        <Link to={`/practice/${gen.id}`} className="shrink-0 text-[13px] text-dim hover:text-ink">
+        <Link to={`/math/${gen.id}`} className="shrink-0 text-[13px] text-dim hover:text-ink">
           весь тренажёр →
         </Link>
       </div>

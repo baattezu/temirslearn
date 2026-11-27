@@ -156,7 +156,7 @@ export function ProblemsPage() {
 
   return (
     <div className="pb-12">
-      <PageHeader title="Задачи" eyebrow={`Решено ${solvedAll} из ${PROBLEMS.length}`}>
+      <PageHeader title="Задачи" eyebrow={`Решено ${solvedAll} из ${PROBLEMS.length}`} back="/practice">
         <p className="mt-2 max-w-2xl text-[14.5px] text-mute">Топовые задачи LeetCode по паттернам — алгоритмы, SQL и многопоточность. Судья прямо в браузере.</p>
       </PageHeader>
 

@@ -54,7 +54,7 @@ export function SettingsPage() {
 
   return (
     <div className="pb-16">
-      <PageHeader title="Настройки" eyebrow="temirslearn" back="/" />
+      <PageHeader title="Настройки" back="/" />
       <div className="grid max-w-3xl gap-4 px-5 pt-4 md:px-10">
         <Section icon={Briefcase} title="Профиль">
           <Row label="Основная профессия" hint="От неё зависят «следующий урок» на главной, индекс понимания и порядок роадмапов.">

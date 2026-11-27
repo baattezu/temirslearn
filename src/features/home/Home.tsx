@@ -1,240 +1,268 @@
-import { ArrowRight, Code2, Flame, Mic, PencilRuler, Play, Repeat, Settings } from "lucide-react";
-import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { ArrowRight, Check, Code2, Flame, Mic, Repeat, Settings, BookOpen } from "lucide-react";
+import { useMemo } from "react";
+import { Link, useNavigate } from "react-router";
 import { PageHeader } from "../../app/Layout";
 import { useData } from "../../app/data";
-import { LESSONS, TRACKS, lessonById } from "../../content/catalog";
-import { PROFESSIONS, professionById, professionLessons } from "../../content/roadmaps";
-import { nextInProfession, stats, usePrimaryProfession } from "../roadmap/Roadmap";
+import { LESSONS, lessonById, trackById } from "../../content/catalog";
+import { PROFESSIONS, SEGMENTS, professionById, professionLessons } from "../../content/roadmaps";
 import { useApi } from "../../lib/hooks";
-import { dueLessons, indexOf } from "../../lib/mastery";
-import { HeatGrid } from "../review/ReviewPage";
-import { PROBLEMS } from "../../problems";
-import { Card, Progress, SectionTitle } from "../../ui/misc";
+import { indexOf } from "../../lib/mastery";
 import { cx } from "../../ui/cx";
+import { usePrimaryProfession } from "../roadmap/Roadmap";
+import { buildPlan, type PlanItem } from "./plan";
+
+// «Сегодня»: один план из данных человека. Новичку — три шага, с чего начать.
+// Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app
 
 export function Home() {
   const data = useData();
-  const { progress, submissions } = data;
   const { data: activity } = useApi<{ day: string; count: number }[]>("/activity");
-  const { data: interviews } = useApi<{ score: number | null }[]>("/interviews");
-
-  const ready = LESSONS.filter((l) => l.ready);
-  const done = ready.filter((l) => progress[l.id]?.status === "done").length;
-  const solved = Object.values(submissions).filter((s) => s.solved).length;
-  const scored = (interviews ?? []).filter((i) => i.score !== null);
-  const avg = scored.length ? Math.round(scored.reduce((a, i) => a + (i.score ?? 0), 0) / scored.length) : null;
-
-  // продолжить: последний начатый урок, иначе первый готовый урок основного маршрута
-  const doing = Object.entries(progress)
-    .filter(([, v]) => v.status === "doing")
-    .sort((a, b) => b[1].at - a[1].at)
-    .map(([id]) => lessonById(id))
-    .find((l) => l?.ready);
   const [primaryId] = usePrimaryProfession();
-  const primary = professionById(primaryId) ?? PROFESSIONS[0];
-  const next = doing ?? nextInProfession(primary, progress);
-  const nextTrack = next && TRACKS.find((t) => t.id === next.track);
+  const isNew = !Object.keys(data.progress).length && !Object.keys(data.reviews).length;
 
   return (
-    <div className="pb-12">
+    <div className="pb-16">
       <PageHeader
-        eyebrow={greeting()}
-        title="Что учим сегодня"
+        eyebrow={dateLine()}
+        title={greeting()}
         actions={
           <Link to="/settings" aria-label="Настройки" className="flex size-10 items-center justify-center rounded-xl text-mute hover:bg-raised hover:text-ink md:hidden">
             <Settings className="size-5" />
           </Link>
         }
       >
-        <DailyGoal days={activity ?? []} goal={data.settings.dailyGoal ?? 3} />
+        {!isNew && <DailyGoal days={activity ?? []} goal={data.settings.dailyGoal ?? 3} />}
       </PageHeader>
 
-      <div className="grid gap-6 px-5 pt-4 md:px-10">
-        {next && (
-          <Link
-            to={`/l/${next.id}`}
-            className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 transition hover:border-line-strong md:p-6"
-          >
-            <div
-              className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full opacity-25 blur-3xl"
-              style={{ background: nextTrack?.color }}
-            />
-            <div className="relative flex items-center gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: nextTrack?.color }}>
-                  {doing ? "Продолжить" : "Следующий урок"} · {nextTrack?.title}
-                </div>
-                <div className="mt-1.5 text-[19px] font-semibold leading-snug text-ink md:text-[22px]">{next.title}</div>
-                <div className="mt-1 line-clamp-2 text-[14px] text-mute">{next.summary}</div>
-              </div>
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition group-hover:scale-105">
-                <Play className="ml-0.5 size-5" fill="currentColor" />
-              </div>
-            </div>
-          </Link>
-        )}
-
-        <UnderstandingCard
-          index={indexOf(professionLessons(primary).map((id) => lessonById(id)!).filter(Boolean), data)}
-          total={indexOf(LESSONS, data)}
-          due={dueLessons(data).length}
-          primaryTitle={primary.title}
-        />
-
-        <div className="grid grid-cols-3 gap-2.5 md:gap-4">
-          <Stat label="Уроков" value={`${done}/${ready.length}`} sub={`из ${LESSONS.length} в плане`} />
-          <Stat label="Задач" value={`${solved}/${PROBLEMS.length}`} sub="решено" />
-          <Stat label="Интервью" value={avg === null ? "—" : `${avg}`} sub={scored.length ? `средний балл · ${scored.length}` : "ещё не было"} />
-        </div>
-
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:gap-4">
-          <QuickLink to="/problems" icon={<Code2 className="size-5" />} title="Решить задачу" sub="Python или JS, судья в браузере" />
-          <QuickLink to="/interview" icon={<Mic className="size-5" />} title="Пройти интервью" sub="Отвечаешь голосом, ИИ оценивает" />
-          <QuickLink to="/practice" icon={<PencilRuler className="size-5" />} title="Математика на бумаге" sub="Разбор, генератор задач, проверка фото" />
-          <QuickLink to="/review" icon={<Repeat className="size-5" />} title="Повторение" sub="Темы, которые начали тускнеть" />
-        </div>
-
-        {Object.keys(data.reviews).length > 0 && (
+      <div className="grid max-w-3xl grid-cols-1 gap-12 px-5 pt-6 md:px-10">
+        {isNew ? <StartHere /> : <TodayPlan primaryId={primaryId} />}
+        {!isNew && <PathSummary primaryId={primaryId} />}
+        {!isNew && (
           <section>
-            <SectionTitle action={<Link to="/review" className="text-[12.5px] text-dim hover:text-ink">повторение →</Link>}>Свежесть тем</SectionTitle>
-            <Card className="p-4">
-              <HeatGrid />
-            </Card>
+            <h2 className="mb-3 text-[15px] font-semibold text-ink">Активность</h2>
+            <Heatmap days={activity ?? []} />
           </section>
         )}
-
-        <section>
-          <SectionTitle>Активность</SectionTitle>
-          <Card className="p-4">
-            <Heatmap days={activity ?? []} />
-          </Card>
-        </section>
-
-        <section>
-          <SectionTitle action={<Link to="/roadmaps" className="text-[12.5px] text-dim hover:text-ink">все профессии →</Link>}>Роадмапы</SectionTitle>
-          <div className="grid gap-2.5 md:grid-cols-3 md:gap-4">
-            {[primary, ...PROFESSIONS.filter((p) => p.id !== primary.id)].slice(0, 3).map((p) => {
-              const v = stats(professionLessons(p), progress);
-              return (
-                <Link key={p.id} to={`/roadmaps/${p.id}`} className="rounded-2xl border border-line bg-surface p-4 transition hover:border-line-strong">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full" style={{ background: p.color }} />
-                    <span className="truncate font-medium text-ink">{p.title}</span>
-                    {p.id === primary.id && <span className="ml-auto font-mono text-[10.5px] uppercase tracking-wider text-accent">основная</span>}
-                  </div>
-                  <div className="mt-1 line-clamp-2 min-h-[2.6em] text-[13px] leading-snug text-mute">{p.blurb}</div>
-                  <Progress value={v.done / v.total} className="mt-3" />
-                  <div className="mt-1.5 font-mono text-[11px] text-mute">
-                    {v.done}/{v.total} · готово {v.ready}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
       </div>
     </div>
   );
 }
 
-/** Индекс понимания: по основной профессии и по всему, плюс сколько тем пора повторить. */
-function UnderstandingCard({ index, total, due, primaryTitle }: { index: number; total: number; due: number; primaryTitle: string }) {
-  const pct = Math.round(index * 100);
-  const r = 30;
-  const c = 2 * Math.PI * r;
+// ── Новичок ──────────────────────────────────────────────
+
+function StartHere() {
+  const [primaryId, setPrimary] = usePrimaryProfession();
+  const navigate = useNavigate();
+  const first = lessonById("intro/history");
   return (
-    <div className="grid gap-2.5 sm:grid-cols-[1fr_auto] md:gap-4">
-      <Card className="flex items-center gap-4 p-4 md:p-5">
-        <svg width="76" height="76" viewBox="0 0 76 76" className="shrink-0 -rotate-90" aria-hidden>
-          <circle cx="38" cy="38" r={r} fill="none" stroke="var(--color-line)" strokeWidth="7" />
-          <circle cx="38" cy="38" r={r} fill="none" stroke="var(--color-accent)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} />
-        </svg>
-        <div className="min-w-0">
-          <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">Индекс понимания</div>
-          <div className="mt-0.5 flex items-baseline gap-2">
-            <span className="font-mono text-[30px] font-semibold tabular-nums text-ink">{pct}</span>
-            <span className="text-[12.5px] text-mute">/ 100 · {primaryTitle}</span>
+    <section>
+      <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">С чего начать</h2>
+      <p className="mt-1 max-w-xl text-[15px] leading-relaxed text-dim">
+        Здесь больше 150 уроков и 200 задач, но проходить их подряд не нужно. Выбери цель — и каждый день здесь будет короткий план: что повторить, какой урок дальше, какую задачу решить.
+      </p>
+      <ol className="mt-6 grid gap-6">
+        <li className="grid grid-cols-[28px_1fr] gap-3">
+          <span className="flex size-7 items-center justify-center rounded-full border border-ink font-mono text-[12px] text-ink">1</span>
+          <div className="min-w-0">
+            <div className="font-medium text-ink">Кем хочешь стать</div>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {PROFESSIONS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPrimary(p.id)}
+                  className={cx(
+                    "h-9 rounded-full border px-3.5 text-[13.5px] transition-colors",
+                    primaryId === p.id ? "border-ink bg-ink text-bg" : "border-line text-dim hover:border-line-strong hover:text-ink",
+                  )}
+                >
+                  {p.title}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-[13px] text-mute">{professionById(primaryId)?.blurb} Поменять можно в любой момент.</p>
           </div>
-          <div className="text-[12.5px] leading-snug text-mute">
-            по всем трекам {Math.round(total * 100)} · растёт от повторов, зачётов и задач, тает без повторений
+        </li>
+        <li className="grid grid-cols-[28px_1fr] gap-3">
+          <span className="flex size-7 items-center justify-center rounded-full border border-line-strong font-mono text-[12px] text-dim">2</span>
+          <div className="min-w-0">
+            <div className="font-medium text-ink">Первый урок — общий для всех профессий</div>
+            <p className="mt-1 text-[14px] leading-relaxed text-mute">
+              «{first?.title}»: как за двести лет люди пришли к программам. Дальше путь пойдёт по твоей профессии.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate("/l/intro/history")}
+              className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-[15px] font-semibold text-bg transition-colors hover:bg-dim"
+            >
+              Начать первый урок <ArrowRight className="size-4" />
+            </button>
           </div>
-        </div>
-      </Card>
-      <Link
-        to="/review"
-        className={cx(
-          "flex items-center gap-3 rounded-2xl border p-4 transition md:min-w-[220px] md:p-5",
-          due ? "border-amber/35 bg-amber/[0.06] hover:border-amber/60" : "border-line bg-surface hover:border-line-strong",
-        )}
-      >
-        <Repeat className={cx("size-5 shrink-0", due ? "text-amber" : "text-mute")} />
-        <div className="min-w-0 flex-1">
-          <div className={cx("font-mono text-[24px] font-semibold tabular-nums", due ? "text-amber" : "text-ink")}>{due}</div>
-          <div className="text-[12.5px] text-mute">{due ? "пора повторить" : "повторять пока нечего"}</div>
-        </div>
-        <ArrowRight className="size-4 text-mute" />
-      </Link>
-    </div>
+        </li>
+        <li className="grid grid-cols-[28px_1fr] gap-3">
+          <span className="flex size-7 items-center justify-center rounded-full border border-line-strong font-mono text-[12px] text-dim">3</span>
+          <div className="min-w-0">
+            <div className="font-medium text-ink">Возвращайся каждый день на 20–30 минут</div>
+            <p className="mt-1 text-[14px] leading-relaxed text-mute">
+              Короткие ежедневные подходы с повторением запоминаются лучше, чем марафон раз в неделю. План на день появится здесь после первого урока.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
   );
 }
 
-/** Цель на день: сколько действий сегодня и серия дней подряд. */
+// ── План на сегодня ──────────────────────────────────────
+
+const KIND_ICON = { review: Repeat, lesson: BookOpen, problem: Code2, exam: Mic };
+
+function TodayPlan({ primaryId }: { primaryId: string }) {
+  const data = useData();
+  const plan = useMemo(() => buildPlan(data, primaryId), [data, primaryId]);
+  const left = plan.filter((i) => !i.done).reduce((a, i) => a + i.minutes, 0);
+  const allDone = plan.length > 0 && plan.every((i) => i.done);
+  return (
+    <section>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">План на сегодня</h2>
+        {left > 0 && <span className="text-[13.5px] text-mute">около {left} мин</span>}
+      </div>
+      {allDone && <p className="mt-1 text-[14.5px] text-dim">На сегодня всё. Можно взять урок сверху или отдохнуть — повторения вернутся завтра.</p>}
+      <ol className="mt-4 overflow-hidden rounded-2xl border border-line">
+        {plan.map((item, i) => (
+          <PlanRow key={item.id} item={item} first={i === 0} primary={!item.done && plan.findIndex((x) => !x.done) === i} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function PlanRow({ item, first, primary }: { item: PlanItem; first: boolean; primary: boolean }) {
+  const Icon = KIND_ICON[item.kind];
+  const lesson = item.kind === "lesson" ? lessonById(item.to.replace(/^\/l\//, "")) : undefined;
+  return (
+    <li className={cx(!first && "border-t border-line")}>
+      <Link
+        to={item.to}
+        onMouseEnter={() => void lesson?.load?.()}
+        className={cx("group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-raised/50 sm:px-5", primary && "bg-surface")}
+      >
+        <span
+          className={cx(
+            "flex size-6 shrink-0 items-center justify-center rounded-full border",
+            item.done ? "border-accent bg-accent text-accent-ink" : "border-line-strong text-transparent",
+          )}
+          aria-label={item.done ? "сделано" : "не сделано"}
+        >
+          <Check className="size-3.5" strokeWidth={3} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className={cx("flex items-center gap-2 text-[15.5px] leading-snug", item.done ? "text-mute line-through decoration-line-strong" : "font-medium text-ink")}>
+            <Icon className="size-4 shrink-0 text-mute" strokeWidth={1.8} />
+            <span className="min-w-0 truncate">{item.title}</span>
+          </div>
+          {!item.done && <div className="mt-0.5 line-clamp-1 pl-6 text-[13.5px] text-mute">{item.sub}</div>}
+        </div>
+        {!item.done && item.minutes > 0 && <span className="shrink-0 font-mono text-[12px] tabular-nums text-mute">{item.minutes} мин</span>}
+        {primary && (
+          <span className="hidden shrink-0 items-center gap-1 rounded-lg bg-ink px-3 py-1.5 text-[13px] font-semibold text-bg sm:flex">
+            Начать <ArrowRight className="size-3.5" />
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+// ── Путь ─────────────────────────────────────────────────
+
+function PathSummary({ primaryId }: { primaryId: string }) {
+  const data = useData();
+  const prof = professionById(primaryId) ?? PROFESSIONS[0];
+  const ids = professionLessons(prof);
+  const isDone = (id: string) => data.progress[id]?.status === "done" || !!data.reviews[id];
+  const done = ids.filter(isDone).length;
+  const stageIdx = prof.stages.findIndex((st) => st.segments.some((s) => SEGMENTS[s].lessons.some((id) => lessonById(id)?.ready && !isDone(id))));
+  const stage = prof.stages[stageIdx];
+  const idx = Math.round(indexOf(ids.map((id) => lessonById(id)!).filter(Boolean), data) * 100);
+  const tracks = stage ? [...new Set(stage.segments.flatMap((s) => SEGMENTS[s].lessons.map((id) => id.split("/")[0])))].map(trackById).filter((t) => !!t) : [];
+  return (
+    <section>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[15px] font-semibold text-ink">Путь: {prof.title}</h2>
+        <Link to="/learn" className="text-[13.5px] text-dim hover:text-ink">
+          открыть путь
+        </Link>
+      </div>
+      <div className="mt-3 flex items-center gap-3">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-accent" style={{ width: `${(done / Math.max(1, ids.length)) * 100}%` }} />
+        </div>
+        <span className="font-mono text-[12px] tabular-nums text-mute">
+          {done} из {ids.length}
+        </span>
+      </div>
+      <dl className="mt-4 grid gap-x-8 gap-y-3 text-[14px] sm:grid-cols-2">
+        {stage && (
+          <div>
+            <dt className="text-mute">Сейчас этап {stageIdx + 1} из {prof.stages.length}</dt>
+            <dd className="mt-0.5 text-ink">
+              {stage.title}
+              <span className="text-mute"> · {tracks.map((t) => t!.title).join(", ")}</span>
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt className="text-mute">Индекс понимания</dt>
+          <dd className="mt-0.5 text-ink">
+            <span className="font-mono tabular-nums">{idx}</span> из 100
+            <span className="text-mute"> · растёт от повторов, зачётов и задач</span>
+          </dd>
+        </div>
+      </dl>
+      <p className="mt-4 text-[13px] text-mute">Всего в программе {LESSONS.filter((l) => l.ready).length} уроков — путь показывает только нужные для твоей профессии.</p>
+    </section>
+  );
+}
+
+/** Цель на день и серия дней подряд. */
 function DailyGoal({ days, goal }: { days: { day: string; count: number }[]; goal: number }) {
   const today = new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
   const map = new Map(days.map((d) => [d.day, d.count]));
   const done = map.get(today) ?? 0;
   let streak = 0;
   const d = new Date(today + "T00:00:00Z");
-  if (!done) d.setUTCDate(d.getUTCDate() - 1); // сегодня ещё не начинал — серия не обнуляется до конца дня
+  if (!done) d.setUTCDate(d.getUTCDate() - 1);
   while ((map.get(d.toISOString().slice(0, 10)) ?? 0) > 0) {
     streak++;
     d.setUTCDate(d.getUTCDate() - 1);
   }
   const pct = Math.min(1, done / goal);
+  const word = streak % 10 === 1 && streak % 100 !== 11 ? "день" : streak % 10 >= 2 && streak % 10 <= 4 && (streak % 100 < 10 || streak % 100 >= 20) ? "дня" : "дней";
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-mute">
+    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] text-mute">
       <span className="flex items-center gap-2">
         <span className="relative h-1.5 w-24 overflow-hidden rounded-full bg-line">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-accent transition-all" style={{ width: `${pct * 100}%` }} />
+          <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${pct * 100}%` }} />
         </span>
-        <span className={done >= goal ? "text-accent" : ""}>
-          сегодня {done} из {goal}
-        </span>
+        <span className={done >= goal ? "text-ink" : ""}>{done >= goal ? `цель на день выполнена · ${done} действий` : `сегодня ${done} из ${goal}`}</span>
       </span>
       <span className="flex items-center gap-1.5">
-        <Flame className={streak ? "size-4 text-amber" : "size-4"} /> {streak} {streak % 10 === 1 && streak % 100 !== 11 ? "день" : streak % 10 >= 2 && streak % 10 <= 4 && (streak % 100 < 10 || streak % 100 >= 20) ? "дня" : "дней"} подряд
+        <Flame className={streak ? "size-4 text-amber" : "size-4"} /> {streak} {word} подряд
       </span>
     </div>
   );
 }
 
+function dateLine() {
+  const s = new Date().toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 function greeting() {
   const h = new Date().getHours();
-  return h < 5 ? "Ночь" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
-  return (
-    <Card className="px-3.5 py-3 md:px-5 md:py-4">
-      <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">{label}</div>
-      <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-ink md:text-[28px]">{value}</div>
-      <div className="truncate text-[11.5px] text-mute md:text-[12.5px]">{sub}</div>
-    </Card>
-  );
-}
-
-function QuickLink({ to, icon, title, sub }: { to: string; icon: ReactNode; title: string; sub: string }) {
-  return (
-    <Link to={to} className="group flex min-w-0 items-center gap-3.5 rounded-2xl border border-line bg-surface p-4 transition hover:border-line-strong">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-raised text-accent">{icon}</div>
-      <div className="min-w-0 flex-1">
-        <div className="font-medium text-ink">{title}</div>
-        <div className="truncate text-[13px] text-mute">{sub}</div>
-      </div>
-      <ArrowRight className="size-4 text-mute transition group-hover:translate-x-0.5 group-hover:text-ink" />
-    </Link>
-  );
+  return h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
 }
 
 /** Календарь активности: год на десктопе, полгода на планшете, 4 месяца на телефоне. */
@@ -257,7 +285,7 @@ function Heatmap({ days }: { days: { day: string; count: number }[] }) {
   }
   const total = days.reduce((a, d) => a + d.count, 0);
   const level = (c: number) => (c === 0 ? 0 : c < 2 ? 1 : c < 4 ? 2 : c < 7 ? 3 : 4);
-  const bg = ["var(--color-raised)", "#3d4a22", "#6a8a2d", "#9cc744", "var(--color-accent)"];
+  const bg = ["var(--color-raised)", "color-mix(in oklab, var(--color-accent) 25%, var(--color-raised))", "color-mix(in oklab, var(--color-accent) 50%, var(--color-raised))", "color-mix(in oklab, var(--color-accent) 75%, var(--color-raised))", "var(--color-accent)"];
 
   return (
     <div>

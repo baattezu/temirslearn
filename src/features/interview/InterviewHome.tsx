@@ -50,7 +50,7 @@ export function InterviewHome() {
 
   return (
     <div className="pb-12">
-      <PageHeader title="Интервью" eyebrow="ИИ задаёт — ты отвечаешь голосом" />
+      <PageHeader title="Интервью" eyebrow="ИИ задаёт вопрос, ты отвечаешь голосом" back="/practice" />
       <div className="grid gap-8 px-5 pt-4 md:px-10 lg:grid-cols-[1fr_360px]">
         <Card className="p-5 md:p-6">
           <div className="grid gap-5">

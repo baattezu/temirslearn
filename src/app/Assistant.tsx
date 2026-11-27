@@ -30,8 +30,8 @@ function Face({ size }: { size: number }) {
 /** Подсказка к текущему экрану. */
 function contextHint(path: string): string | null {
   if (path.startsWith("/l/")) return "Сначала ответь на вопросы «до чтения» — даже неправильно. Выделяй главное: выдели текст и выбери цвет. В конце — повтор и устный зачёт.";
-  if (path.startsWith("/practice/")) return "Сначала прочитай «Как решать» и пройди пример у доски, угадывая каждый шаг. Свою задачу решай в тетради, а не в голове.";
-  if (path.startsWith("/practice")) return "Тренажёр — это математика руками. Выбери тему из урока, который недавно прошёл.";
+  if (path.startsWith("/math/")) return "Сначала прочитай «Как решать» и пройди пример у доски, угадывая каждый шаг. Свою задачу решай в тетради, а не в голове.";
+  if (path.startsWith("/math")) return "Тренажёр — это математика руками. Выбери тему из урока, который недавно прошёл.";
   if (path.startsWith("/t/")) return "Узел пути — это тема. Зелёный — свежо, жёлтый — пора повторить, серый — забывается. Цифра — сколько раз проходил.";
   if (path.startsWith("/review")) return "Отвечай честно: «С трудом» — тоже хороший ответ. Нечестное «Помню» отодвинет повтор, и тема забудется.";
   if (path.startsWith("/roadmaps")) return "Сегменты общие между профессиями: пройденная тема засчитывается везде, где встречается.";
@@ -73,7 +73,7 @@ export function Assistant() {
   const hidden = conf.hidden || /^\/(interview\/|problems\/|settings)/.test(pathname);
   if (hidden) return null;
 
-  const isRoot = ["/", "/roadmaps", "/tracks", "/problems", "/interview", "/notes"].includes(pathname);
+  const isRoot = ["/", "/learn", "/practice", "/notes"].includes(pathname);
   const bottom = phone ? (isRoot ? "calc(64px + env(safe-area-inset-bottom) + 10px)" : "calc(14px + env(safe-area-inset-bottom))") : "20px";
   const tip = TIPS[tipIdx];
   const hint = contextHint(pathname);
@@ -127,7 +127,7 @@ export function Assistant() {
 
             <div className="rounded-xl border border-line p-3">
               <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-accent">Как учиться · {tipIdx + 1}/{TIPS.length}</span>
+                <span className="text-[13px] text-accent">Как учиться · {tipIdx + 1}/{TIPS.length}</span>
                 <span className="flex">
                   <button type="button" aria-label="Предыдущий совет" onClick={() => setTipIdx((i) => (i + TIPS.length - 1) % TIPS.length)} className="flex size-7 items-center justify-center rounded-lg text-mute hover:bg-bg hover:text-ink">
                     <ChevronLeft className="size-4" />
