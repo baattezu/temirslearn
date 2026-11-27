@@ -10,16 +10,17 @@ modern-minimal, dark. A personal workbench for daily study, not a marketing site
 - **Content pages** (уроки): long document — 720 px measure, typography and widgets carry the page.
 
 ## Navigation
-Four sections, nothing else at the top level: **Сегодня · Учиться · Практика · Заметки**. Settings live behind the avatar. Phone: bottom tab bar with the same four. Deep pages (track, lesson, problem) keep their own URLs and a back control.
+Five sections: **Сегодня · Учиться · Задачи · Практика · Заметки**. Settings live behind the avatar. Phone: bottom tab bar with the same five. Deep pages (track, lesson, problem) keep their own URLs and a back control.
 
-## Theme (warm-neutral dark, monochrome CTAs)
-Tokens live in `src/styles.css` `@theme` (Tailwind v4 names). Neutrals carry a slight warm bias (hue ≈ 75–85) toward the accent.
-- `--color-bg` oklch(16.5% 0.006 75) — page
-- `--color-surface` oklch(19.5% 0.007 75) — set-apart blocks
-- `--color-raised` oklch(23% 0.008 75) — hover, inputs, chips
+## Theme (neutral LeetCode-gray, monochrome CTAs)
+Tokens live in `src/styles.css` `@theme` (Tailwind v4 names). Neutrals are zero-chroma grey, like LeetCode.
+- `--color-bg` oklch(21.5% 0 0) — page
+- `--color-surface` oklch(25.5% 0 0) — set-apart blocks, zebra rows
+- `--color-raised` oklch(29.5% 0 0) — hover, inputs, chips
 - `--color-line` / `--color-line-strong` — hairlines
 - `--color-ink` / `--color-dim` / `--color-mute` — text tiers
 - `--color-accent` oklch(84% 0.09 82) — wheat. Progress, "you are here", focus. ≤ 5 % of a viewport.
+- Difficulty: `--color-easy` teal, `--color-medium` yellow, `--color-hard` red — as text, LeetCode-style.
 - Semantic (not accent): ok green, bad red, amber "пора повторить".
 - Track colours (blue, violet, teal, rose, amber) encode subject areas only.
 
@@ -37,7 +38,7 @@ Tokens live in `src/styles.css` `@theme` (Tailwind v4 names). Neutrals carry a s
 Border + surface only where an element is a separate object (a task in the plan, a lesson node). Lists of rows use dividers, not a card per row. No icon tiles, no gradient blobs, no glow.
 
 ## Motion
-Transform/opacity only, 150–220 ms, `prefers-reduced-motion` and the in-app "Меньше анимаций" setting collapse motion. Skeletons instead of spinners.
+Every touchable element transitions colour/transform in 180 ms (`--ease-out`), presses scale to 0.97, pages fade in, accordions open via `.expand` (grid 0fr→1fr). Transform/opacity only, `prefers-reduced-motion` and the in-app "Меньше анимаций" setting collapse motion. Skeletons instead of spinners.
 
 ## Honest content
 Numbers on screens come from the user's own data. Empty states say what will appear and how to get the first one.
