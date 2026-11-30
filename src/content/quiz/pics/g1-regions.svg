@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="s" x="14" y="18">G1: куча поделена на регионы одного размера (1–32 МБ)</text>
+<g class="c">
+<rect class="b" x="14" y="30" width="44" height="34" rx="4"/><text x="31" y="52">E</text>
+<rect class="b" x="62" y="30" width="44" height="34" rx="4"/><text x="79" y="52">O</text>
+<rect class="b2" x="110" y="30" width="44" height="34" rx="4"/>
+<rect class="b" x="158" y="30" width="44" height="34" rx="4"/><text x="175" y="52">S</text>
+<rect class="b" x="206" y="30" width="44" height="34" rx="4"/><text x="223" y="52">E</text>
+<rect class="b" x="254" y="30" width="44" height="34" rx="4"/><text x="271" y="52">O</text>
+<rect class="b2" x="302" y="30" width="44" height="34" rx="4"/>
+<rect class="b" x="350" y="30" width="44" height="34" rx="4"/><text x="367" y="52">O</text>
+<rect class="b" x="14" y="70" width="44" height="34" rx="4"/><text x="31" y="92">O</text>
+<rect class="b" x="62" y="70" width="44" height="34" rx="4"/><text x="79" y="92">E</text>
+<rect class="b" x="110" y="70" width="44" height="34" rx="4"/><text x="127" y="92">O</text>
+<rect class="b2" x="158" y="70" width="44" height="34" rx="4"/>
+<rect class="b" x="350" y="70" width="44" height="34" rx="4"/><text x="367" y="92">E</text>
+</g>
+<g data-k="humongous"><rect class="b" x="206" y="70" width="140" height="34" rx="4"/><text class="c" x="216" y="92" data-label="">H   H   H</text><text x="276" y="92" text-anchor="middle" data-q="">?</text></g>
+<g data-k="eden"><rect class="b" x="430" y="30" width="30" height="22" rx="4"/><text class="c" x="439" y="46">E</text><text class="s" x="470" y="46" data-label="">Eden — новые объекты</text><text x="480" y="46" data-q="">?</text></g>
+<g data-k="old"><rect class="b" x="430" y="60" width="30" height="22" rx="4"/><text class="c" x="439" y="76">O</text><text class="s" x="470" y="76" data-label="">Old — старые</text><text x="480" y="76" data-q="">?</text></g>
+<g data-k="collection"><text class="s" x="14" y="140" data-label="">Сборка выбирает регионы с наибольшим количеством мусора («Garbage First»)</text><text x="14" y="140" data-q="">?</text><text class="s" x="14" y="160">и укладывает паузу в цель -XX:MaxGCPauseMillis=200</text></g>
+<text class="s" x="430" y="106">пустые регионы — свободны</text>
+</svg>

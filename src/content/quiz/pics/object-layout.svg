@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="c" x="14" y="20">new Point(1, 2)  // record Point(int x, int y)</text>
+<g data-k="mark"><rect class="b" x="14" y="40" width="190" height="50" rx="6"/><text class="t" x="109" y="62" text-anchor="middle" data-label="">mark word · 8 Б</text><text x="109" y="66" text-anchor="middle" data-q="">?</text><text class="s" x="109" y="80" text-anchor="middle">хеш, возраст GC, блокировка</text></g>
+<g data-k="klass"><rect class="b" x="208" y="40" width="120" height="50" rx="6"/><text class="t" x="268" y="62" text-anchor="middle" data-label="">klass · 4 Б</text><text x="268" y="66" text-anchor="middle" data-q="">?</text><text class="s" x="268" y="80" text-anchor="middle">ссылка на класс</text></g>
+<g data-k="fields"><rect class="b" x="332" y="40" width="160" height="50" rx="6"/><text class="t" x="412" y="62" text-anchor="middle" data-label="">x · y  (4 + 4 Б)</text><text x="412" y="66" text-anchor="middle" data-q="">?</text><text class="s" x="412" y="80" text-anchor="middle">поля</text></g>
+<g data-k="padding"><rect class="b2" x="496" y="40" width="80" height="50" rx="6"/><text class="t" x="536" y="70" text-anchor="middle" data-label="">pad 4 Б</text><text x="536" y="70" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="14" y="120">Итого 24 байта на два int (8 полезных). Выравнивание объектов — по 8 байт.</text>
+<text class="s" x="14" y="140">Compressed oops: ссылки 4 байта, пока куча меньше ~32 ГБ.</text>
+<text class="c" x="14" y="172">List&lt;Integer&gt; из миллиона чисел ≈ 16+ МБ, int[] — 4 МБ</text>
+</svg>

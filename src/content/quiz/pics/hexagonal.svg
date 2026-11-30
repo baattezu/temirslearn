@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<polygon class="b2" points="320,20 470,85 470,195 320,260 170,195 170,85"/>
+<g data-k="domain"><rect class="b" x="255" y="110" width="130" height="60" rx="10"/><text class="t" x="320" y="137" text-anchor="middle" data-label="">Домен</text><text x="320" y="140" text-anchor="middle" data-q="">?</text><text class="s" x="320" y="156" text-anchor="middle">Order, Money, правила</text></g>
+<g data-k="inport"><rect class="b" x="172" y="122" width="80" height="36" rx="6"/><text class="c" x="211" y="144" text-anchor="middle" data-label="">PlaceOrder</text><text x="211" y="145" text-anchor="middle" data-q="">?</text><text class="s" x="211" y="176" text-anchor="middle" data-label="">входной порт</text></g>
+<g data-k="outport"><rect class="b" x="390" y="122" width="78" height="36" rx="6"/><text class="c" x="429" y="144" text-anchor="middle" data-label="">Orders</text><text x="429" y="145" text-anchor="middle" data-q="">?</text><text class="s" x="429" y="176" text-anchor="middle" data-label="">выходной порт</text></g>
+
+<g data-k="inadapter"><rect class="b" x="14" y="70" width="130" height="34" rx="7"/><text class="c" x="24" y="92">REST controller</text><rect class="b" x="14" y="176" width="130" height="34" rx="7"/><text class="c" x="24" y="198">Kafka listener</text><text class="s" x="14" y="236" data-label="">входящие адаптеры</text><text x="40" y="236" data-q="">?</text></g>
+<path class="ar" d="M144 87 L174 128"/><path class="ar" d="M144 193 L174 152"/>
+<g data-k="outadapter"><rect class="b" x="496" y="70" width="130" height="34" rx="7"/><text class="c" x="506" y="92">JpaOrders</text><rect class="b" x="496" y="176" width="130" height="34" rx="7"/><text class="c" x="506" y="198">BankHttpClient</text><text class="s" x="496" y="236" data-label="">исходящие адаптеры</text><text x="540" y="236" data-q="">?</text></g>
+<path class="ar" d="M496 87 L470 128"/><path class="ar" d="M496 193 L470 152"/>
+<text class="s" x="320" y="276" text-anchor="middle">все стрелки зависимостей — внутрь, к домену</text>
+</svg>

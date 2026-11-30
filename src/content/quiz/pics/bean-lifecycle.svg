@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g class="c">
+<g data-k="definition"><rect class="b" x="10" y="20" width="140" height="44" rx="8"/><text class="t" x="80" y="47" text-anchor="middle" data-label="">BeanDefinition</text><text x="80" y="48" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M150 42 H170"/>
+<g data-k="instantiate"><rect class="b" x="172" y="20" width="140" height="44" rx="8"/><text class="t" x="242" y="47" text-anchor="middle" data-label="">Конструктор</text><text x="242" y="48" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M312 42 H332"/>
+<g data-k="populate"><rect class="b" x="334" y="20" width="140" height="44" rx="8"/><text class="t" x="404" y="47" text-anchor="middle" data-label="">Внедрение полей</text><text x="404" y="48" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M474 42 H494"/>
+<g data-k="aware"><rect class="b" x="496" y="20" width="134" height="44" rx="8"/><text class="t" x="563" y="47" text-anchor="middle" data-label="">*Aware</text><text x="563" y="48" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M563 64 V90 H450"/>
+<g data-k="bppbefore"><rect class="b" x="300" y="80" width="148" height="44" rx="8"/><text class="t" x="374" y="100" text-anchor="middle" data-label="">BPP before</text><text x="374" y="104" text-anchor="middle" data-q="">?</text><text class="s" x="374" y="117" text-anchor="middle">Initialization</text></g>
+<path class="ar" d="M300 102 H272"/>
+<g data-k="init"><rect class="b" x="110" y="80" width="160" height="44" rx="8"/><text class="t" x="190" y="107" text-anchor="middle" data-label="">@PostConstruct</text><text x="190" y="108" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M190 124 V150"/>
+<g data-k="bppafter"><rect class="b" x="110" y="152" width="160" height="44" rx="8"/><text class="t" x="190" y="172" text-anchor="middle" data-label="">BPP after</text><text x="190" y="176" text-anchor="middle" data-q="">?</text><text class="s" x="190" y="189" text-anchor="middle">здесь появляется прокси</text></g>
+<path class="ar" d="M270 174 H300"/>
+<g data-k="ready"><rect class="b" x="302" y="152" width="140" height="44" rx="8"/><text class="t" x="372" y="179" text-anchor="middle" data-label="">Бин готов</text><text x="372" y="180" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M442 174 H472"/>
+<g data-k="destroy"><rect class="b" x="474" y="152" width="156" height="44" rx="8"/><text class="t" x="552" y="179" text-anchor="middle" data-label="">@PreDestroy</text><text x="552" y="180" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="474" y="216">при закрытии контекста</text>
+</g></svg>

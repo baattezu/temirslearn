@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="sealed"><rect class="b" x="220" y="14" width="200" height="44" rx="8"/><text class="c" x="320" y="41" text-anchor="middle" data-label="">sealed Result&lt;T&gt;</text><text x="320" y="42" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M280 58 L170 96"/><path class="ar" d="M360 58 L470 96"/>
+<g data-k="ok"><rect class="b" x="60" y="98" width="220" height="44" rx="8"/><text class="c" x="170" y="125" text-anchor="middle" data-label="">record Ok&lt;T&gt;(T value)</text><text x="170" y="126" text-anchor="middle" data-q="">?</text></g>
+<g data-k="err"><rect class="b" x="360" y="98" width="220" height="44" rx="8"/><text class="c" x="470" y="125" text-anchor="middle" data-label="">record Err&lt;T&gt;(Error e)</text><text x="470" y="126" text-anchor="middle" data-q="">?</text></g>
+<g data-k="switch"><rect class="b2" x="60" y="160" width="520" height="50" rx="8"/><text class="c" x="76" y="181" data-label="">switch (r) { case Ok(var v) -&gt; ...; case Err(var e) -&gt; ...; }</text><text class="s" x="76" y="200" data-label="">default не нужен — компилятор знает все варианты</text><text x="320" y="190" text-anchor="middle" data-q="">?</text></g>
+</svg>

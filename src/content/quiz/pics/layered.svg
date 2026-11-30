@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="s" x="14" y="20">Типичный «джуновский» layered: зависимости сверху вниз, к базе</text>
+<g data-k="controller"><rect class="b" x="14" y="34" width="250" height="40" rx="8"/><text class="t" x="139" y="59" text-anchor="middle" data-label="">OrderController</text><text x="139" y="60" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M139 74 V92"/>
+<g data-k="service"><rect class="b" x="14" y="94" width="250" height="40" rx="8"/><text class="t" x="139" y="119" text-anchor="middle" data-label="">OrderService (вся логика)</text><text x="139" y="120" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M139 134 V152"/>
+<g data-k="repo"><rect class="b" x="14" y="154" width="250" height="40" rx="8"/><text class="t" x="139" y="179" text-anchor="middle" data-label="">OrderRepository (JPA)</text><text x="139" y="180" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M139 194 V212"/>
+<rect class="b2" x="14" y="214" width="250" height="30" rx="8"/><text class="s" x="139" y="233" text-anchor="middle">Postgres</text>
+<g data-k="entity"><rect class="b" x="330" y="64" width="150" height="120" rx="10"/><text class="t" x="405" y="96" text-anchor="middle" data-label="">@Entity Order</text><text x="405" y="98" text-anchor="middle" data-q="">?</text><text class="s" x="405" y="118" text-anchor="middle">геттеры/сеттеры,</text><text class="s" x="405" y="134" text-anchor="middle">без поведения</text></g>
+<path class="ar" d="M264 54 C 300 54, 310 80, 328 90"/><path class="ar" d="M264 114 H328"/><path class="ar" d="M264 174 C 300 174, 310 160, 328 150"/>
+<g data-k="smell"><text class="s" x="496" y="90" data-label="">сущность JPA</text><text class="s" x="496" y="106" data-label="">гуляет по всем слоям</text><text class="s" x="496" y="122" data-label="">и уходит в JSON</text><text x="540" y="108" data-q="">?</text></g>
+</svg>

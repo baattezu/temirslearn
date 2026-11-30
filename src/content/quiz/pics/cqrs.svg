@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="command"><rect class="b" x="14" y="30" width="140" height="44" rx="8"/><text class="c" x="84" y="57" text-anchor="middle" data-label="">PlaceOrder</text><text x="84" y="58" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M154 52 H198"/>
+<g data-k="write"><rect class="b" x="200" y="24" width="170" height="56" rx="10"/><text class="t" x="285" y="48" text-anchor="middle" data-label="">Модель записи</text><text x="285" y="52" text-anchor="middle" data-q="">?</text><text class="s" x="285" y="68" text-anchor="middle">агрегаты, инварианты</text></g>
+<path class="ar" d="M370 52 H420"/><text class="c" x="366" y="16">события</text>
+<g data-k="projection"><rect class="b" x="422" y="24" width="200" height="56" rx="10"/><text class="t" x="522" y="48" text-anchor="middle" data-label="">Проекция</text><text x="522" y="52" text-anchor="middle" data-q="">?</text><text class="s" x="522" y="68" text-anchor="middle">строит таблицы для чтения</text></g>
+<path class="ar" d="M522 80 V120"/>
+<g data-k="read"><rect class="b" x="422" y="122" width="200" height="56" rx="10"/><text class="t" x="522" y="146" text-anchor="middle" data-label="">Модель чтения</text><text x="522" y="150" text-anchor="middle" data-q="">?</text><text class="s" x="522" y="166" text-anchor="middle">плоские денормализованные</text></g>
+<g data-k="query"><rect class="b" x="14" y="128" width="140" height="44" rx="8"/><text class="c" x="84" y="155" text-anchor="middle" data-label="">GET /orders</text><text x="84" y="156" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M154 150 H420"/>
+<g data-k="lag"><text class="s" x="200" y="204" data-label="">чтение может отставать от записи (eventual consistency)</text><text x="300" y="204" data-q="">?</text></g>
+</svg>

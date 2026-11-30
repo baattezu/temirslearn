@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="boundary"><rect class="b2" x="14" y="14" width="400" height="214" rx="14" stroke-dasharray="6 5"/><text class="s" x="28" y="34" data-label="">граница агрегата = граница транзакции</text><text x="40" y="34" data-q="">?</text></g>
+<g data-k="root"><rect class="b" x="40" y="50" width="170" height="60" rx="10"/><text class="t" x="125" y="76" text-anchor="middle" data-label="">Order (корень)</text><text x="125" y="78" text-anchor="middle" data-q="">?</text><text class="c" x="125" y="98" text-anchor="middle">addLine(), pay()</text></g>
+<path class="ar" d="M125 110 V140"/>
+<g data-k="entity"><rect class="b" x="40" y="142" width="170" height="40" rx="8"/><text class="t" x="125" y="167" text-anchor="middle" data-label="">OrderLine</text><text x="125" y="168" text-anchor="middle" data-q="">?</text></g>
+<g data-k="vo"><rect class="b" x="240" y="142" width="150" height="40" rx="8"/><text class="t" x="315" y="167" text-anchor="middle" data-label="">Money (value)</text><text x="315" y="168" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M210 162 H238"/>
+<g data-k="byid"><path class="ar" d="M210 80 H470" stroke-dasharray="5 4"/><text class="c" x="250" y="72" data-label="">customerId (не объект!)</text><text x="330" y="72" text-anchor="middle" data-q="">?</text></g>
+<rect class="b" x="472" y="58" width="150" height="44" rx="8"/><text class="t" x="547" y="85" text-anchor="middle">Customer</text>
+<text class="s" x="472" y="124">другой агрегат</text>
+<g data-k="event"><rect class="b" x="440" y="160" width="182" height="40" rx="8"/><text class="c" x="531" y="185" text-anchor="middle" data-label="">OrderPaid (событие)</text><text x="531" y="186" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M210 96 C 330 120, 420 150, 470 158"/>
+</svg>

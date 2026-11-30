@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="bootstrap"><rect class="b" x="200" y="14" width="240" height="42" rx="8"/><text class="t" x="320" y="34" text-anchor="middle" data-label="">Bootstrap</text><text x="320" y="38" text-anchor="middle" data-q="">?</text><text class="s" x="320" y="50" text-anchor="middle">java.base: String, Object</text></g>
+<g data-k="platform"><rect class="b" x="200" y="80" width="240" height="42" rx="8"/><text class="t" x="320" y="100" text-anchor="middle" data-label="">Platform</text><text x="320" y="104" text-anchor="middle" data-q="">?</text><text class="s" x="320" y="116" text-anchor="middle">java.sql, java.xml…</text></g>
+<g data-k="app"><rect class="b" x="200" y="146" width="240" height="42" rx="8"/><text class="t" x="320" y="166" text-anchor="middle" data-label="">Application</text><text x="320" y="170" text-anchor="middle" data-q="">?</text><text class="s" x="320" y="182" text-anchor="middle">твой classpath, jar-ы</text></g>
+<path class="ar" d="M320 146 V124"/><path class="ar" d="M320 80 V58"/>
+<g data-k="delegation"><text class="s" x="460" y="80" data-label="">сначала спроси родителя,</text><text class="s" x="460" y="96" data-label="">грузи сам, только если</text><text class="s" x="460" y="112" data-label="">родитель не нашёл</text><text x="500" y="96" data-q="">?</text></g>
+<text class="c" x="14" y="222">loadClass("com.x.Task") → App → Platform → Bootstrap → (нет) → App грузит</text>
+</svg>

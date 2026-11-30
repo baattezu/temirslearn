@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="b" x="10" y="70" width="110" height="44" rx="8"/><text class="c" x="20" y="96">Task.class</text>
+<path class="ar" d="M120 92 H150"/>
+<g data-k="interp"><rect class="b" x="152" y="70" width="130" height="44" rx="8"/><text class="t" x="217" y="90" text-anchor="middle" data-label="">Интерпретатор</text><text x="217" y="94" text-anchor="middle" data-q="">?</text><text class="s" x="217" y="106" text-anchor="middle">+ счётчики вызовов</text></g>
+<path class="ar" d="M282 92 H312"/><text class="s" x="262" y="60">горячий →</text>
+<g data-k="c1"><rect class="b" x="314" y="70" width="120" height="44" rx="8"/><text class="t" x="374" y="90" text-anchor="middle" data-label="">C1</text><text x="374" y="94" text-anchor="middle" data-q="">?</text><text class="s" x="374" y="106" text-anchor="middle">быстро, + профиль</text></g>
+<path class="ar" d="M434 92 H464"/><text class="s" x="400" y="60">очень горячий →</text>
+<g data-k="c2"><rect class="b" x="466" y="70" width="160" height="44" rx="8"/><text class="t" x="546" y="90" text-anchor="middle" data-label="">C2</text><text x="546" y="94" text-anchor="middle" data-q="">?</text><text class="s" x="546" y="106" text-anchor="middle">инлайнинг, escape analysis</text></g>
+<g data-k="deopt"><path class="ar" d="M546 114 C 546 170, 217 170, 217 116"/><text class="s" x="300" y="180" data-label="">деоптимизация: предположение сломалось</text><text x="380" y="178" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="10" y="30">Tiered compilation</text>
+</svg>

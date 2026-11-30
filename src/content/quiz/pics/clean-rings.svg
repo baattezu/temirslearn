@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="frameworks"><circle class="b2" cx="230" cy="135" r="128"/><text class="s" x="230" y="22" text-anchor="middle" data-label="">Фреймворки и драйверы: Spring, JPA, Kafka</text><text x="230" y="24" text-anchor="middle" data-q="">?</text></g>
+<g data-k="adapters"><circle class="b" cx="230" cy="135" r="96"/><text class="s" x="230" y="54" text-anchor="middle" data-label="">Адаптеры: контроллеры, репозитории</text><text x="230" y="56" text-anchor="middle" data-q="">?</text></g>
+<g data-k="usecases"><circle class="b2" cx="230" cy="135" r="62"/><text class="s" x="230" y="90" text-anchor="middle" data-label="">Use cases</text><text x="230" y="92" text-anchor="middle" data-q="">?</text></g>
+<g data-k="entities"><circle class="b" cx="230" cy="140" r="30"/><text class="t" x="230" y="145" text-anchor="middle" data-label="">Сущности</text><text x="230" y="146" text-anchor="middle" data-q="">?</text></g>
+<g data-k="rule"><path class="ar" d="M420 135 H372"/><path class="ar" d="M420 135 C 400 100, 340 110, 300 125"/><text class="t" x="430" y="120" data-label="">Правило зависимостей:</text><text class="s" x="430" y="140" data-label="">код внешнего круга знает</text><text class="s" x="430" y="156" data-label="">о внутреннем, но не наоборот</text><text x="470" y="140" data-q="">?</text></g>
+</svg>
