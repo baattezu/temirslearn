@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="s" x="14" y="20">Память процесса JVM</text>
+<rect class="b2" x="10" y="30" width="400" height="150" rx="10"/>
+<text class="s" x="22" y="50">Куча — общая для всех потоков</text>
+<g data-k="eden"><rect class="b" x="24" y="62" width="150" height="50" rx="7"/><text class="t" x="99" y="92" text-anchor="middle" data-label="">Eden</text><text x="99" y="93" text-anchor="middle" data-q="">?</text></g>
+<g data-k="survivor"><rect class="b" x="182" y="62" width="44" height="50" rx="7"/><rect class="b" x="232" y="62" width="44" height="50" rx="7"/><text class="t" x="229" y="92" text-anchor="middle" data-label="">S0 S1</text><text x="229" y="93" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="24" y="128">молодое поколение</text>
+<g data-k="old"><rect class="b" x="290" y="62" width="106" height="104" rx="7"/><text class="t" x="343" y="112" text-anchor="middle" data-label="">Old</text><text x="343" y="113" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="24" y="160">new → Eden → (выжил) → Survivor → Old</text>
+<g data-k="metaspace"><rect class="b" x="424" y="30" width="206" height="60" rx="10"/><text class="t" x="527" y="58" text-anchor="middle" data-label="">Metaspace</text><text x="527" y="62" text-anchor="middle" data-q="">?</text><text class="s" x="527" y="78" text-anchor="middle">вне кучи</text></g>
+<g data-k="stack"><rect class="b" x="424" y="100" width="98" height="80" rx="10"/><text class="t" x="473" y="135" text-anchor="middle" data-label="">Стек</text><text x="473" y="140" text-anchor="middle" data-q="">?</text><text class="s" x="473" y="155" text-anchor="middle">у каждого потока</text></g>
+<g data-k="codecache"><rect class="b" x="532" y="100" width="98" height="80" rx="10"/><text class="t" x="581" y="135" text-anchor="middle" data-label="">Code cache</text><text x="581" y="140" text-anchor="middle" data-q="">?</text><text class="s" x="581" y="155" text-anchor="middle">машинный код</text></g>
+<text class="c" x="14" y="215">var t = new Task("x");   // ссылка t — в кадре стека, объект — в куче</text>
+<text class="c" x="14" y="236">-Xmx512m  -XX:MaxMetaspaceSize=256m  -Xss1m</text>
+</svg>

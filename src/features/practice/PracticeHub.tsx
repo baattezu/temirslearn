@@ -1,9 +1,10 @@
-import { ArrowRight, CheckCircle2, Circle, CircleDashed, Mic, PencilRuler } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, CircleDashed, Keyboard, Mic, PencilRuler } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { LANGS, LEVELS, ROLES, type Lang, type Level, type RoleId } from "../../../shared/interview";
 import { PageHeader } from "../../app/Layout";
 import { useData } from "../../app/data";
+import { CODE_LANGS, CODE_PROJECTS } from "../../content/code";
 import { GENS } from "../../content/practice";
 import { api } from "../../lib/api";
 import { ago } from "../../lib/format";
@@ -19,6 +20,7 @@ import type { InterviewListItem } from "../interview/types";
 import { DiffText, TopicIcon } from "../problems/ProblemsPage";
 import { HeatGrid, ReviewSession } from "../review/ReviewPage";
 import { suggestProblem } from "../home/plan";
+import { QuizTimeLink } from "../quiz/QuizLink";
 
 // «Практика»: повторение прямо здесь, несколько задач на сегодня, быстрый старт интервью и математика.
 
@@ -68,6 +70,11 @@ export function PracticeHub() {
 
         <div className="grid min-w-0 grid-cols-1 content-start gap-12">
           <section>
+            <Head title="Квизы" to="/quiz" link="по темам" />
+            <QuizTimeLink />
+          </section>
+
+          <section>
             <Head title="Задачи на сегодня" to="/problems" link={`все · решено ${solved} из ${PROBLEMS.length}`} />
             <div className="overflow-hidden rounded-2xl border border-line">
               {picks.map((p, i) => {
@@ -90,6 +97,18 @@ export function PracticeHub() {
               })}
             </div>
           </section>
+
+          <Link to="/code" className="group flex items-center gap-4 rounded-2xl border border-line px-4 py-4 hover:border-line-strong hover:bg-surface">
+            <Keyboard className="size-5 shrink-0 text-dim" strokeWidth={1.8} />
+            <div className="min-w-0 flex-1">
+              <div className="font-medium text-ink">Набор кода</div>
+              <div className="truncate text-[13px] text-mute">Перепечатать настоящий проект руками: TaskForge, пул потоков, мини-Redis</div>
+            </div>
+            <span className="shrink-0 font-mono text-[12.5px] text-dim">
+              {CODE_PROJECTS.length} · {CODE_LANGS.length} яз.
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-mute transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+          </Link>
 
           <InterviewQuick />
 

@@ -16,7 +16,7 @@ const NAV = [
   { to: "/", label: "Сегодня", icon: Sun, end: true, match: [] as string[] },
   { to: "/learn", label: "Учиться", icon: BookOpen, match: ["/learn", "/roadmaps", "/t/", "/l/"] },
   { to: "/problems", label: "Задачи", icon: Code2, match: ["/problems"] },
-  { to: "/practice", label: "Практика", icon: Dumbbell, match: ["/practice", "/math", "/review", "/interview"] },
+  { to: "/practice", label: "Практика", icon: Dumbbell, match: ["/practice", "/math", "/review", "/interview", "/code", "/quiz"] },
   { to: "/notes", label: "Заметки", icon: NotebookPen, match: ["/notes"] },
 ];
 const ROOTS = new Set(["/", "/learn", "/problems", "/practice", "/notes"]);
@@ -41,7 +41,8 @@ export function Layout() {
         </div>
       </main>
       {phone && isRoot && <TabBar />}
-      <Assistant />
+      {/* в квизе ассистент закрывал бы варианты и «Дальше» */}
+      {!/^\/quiz\/./.test(pathname) && <Assistant />}
     </div>
   );
 }

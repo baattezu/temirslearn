@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Lock, Repeat } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Keyboard, Lock, Repeat } from "lucide-react";
 import { ListSkeleton } from "../../ui/Skeleton";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { PageHeader } from "../../app/Layout";
 import { useData } from "../../app/data";
 import { RELATED, groupById, trackById, type Lesson, type Track } from "../../content/catalog";
+import { CODE_PROJECTS, LANG_TRACK } from "../../content/code";
 import { GENS } from "../../content/practice";
 import { hasBank, loadBank, type QA } from "../../content/questions";
 import { useIsPhone } from "../../lib/hooks";
@@ -58,6 +59,7 @@ export function TrackPage() {
 
       <div className="max-w-3xl px-5 pt-5 md:px-10">
         <IndexBar value={idx} track={track} />
+        <CodeLink trackId={track.id} />
         {tabs.length > 1 && (
           <div className="mt-5">
             <Segmented value={tab} onChange={(v) => setSp(v === "path" ? {} : { tab: v }, { replace: true })} options={tabs} />
@@ -376,5 +378,24 @@ function Related({ track }: { track: Track }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Ссылка на набор кода, если для языка трека есть проекты. */
+function CodeLink({ trackId }: { trackId: string }) {
+  const projects = CODE_PROJECTS.filter((p) => LANG_TRACK[p.lang] === trackId);
+  if (!projects.length) return null;
+  const lang = projects[0].lang;
+  return (
+    <Link
+      to={`/code?lang=${lang}`}
+      className="group mt-4 flex items-center gap-3 rounded-2xl border border-line px-4 py-3 hover:border-line-strong hover:bg-surface"
+    >
+      <Keyboard className="size-4.5 shrink-0 text-dim" strokeWidth={1.8} />
+      <span className="min-w-0 flex-1 text-[14px] text-ink">
+        Набрать проект руками <span className="text-mute">· {projects.length} проект{projects.length === 1 ? "" : projects.length < 5 ? "а" : "ов"}</span>
+      </span>
+      <ChevronRight className="size-4 text-mute group-hover:text-ink" />
+    </Link>
   );
 }

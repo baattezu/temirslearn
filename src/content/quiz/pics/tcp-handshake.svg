@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="t" x="110" y="22" text-anchor="middle">Клиент</text><text class="t" x="530" y="22" text-anchor="middle">Сервер :443</text>
+<path class="ln" d="M110 32 V230"/><path class="ln" d="M530 32 V230"/>
+<g data-k="syn"><path class="ar" d="M110 50 L530 80"/><text class="c" x="250" y="56" data-label="">SYN seq=x</text><text x="300" y="58" data-q="">?</text></g>
+<g data-k="synack"><path class="ar" d="M530 96 L110 126"/><text class="c" x="250" y="102" data-label="">SYN-ACK seq=y ack=x+1</text><text x="300" y="104" data-q="">?</text></g>
+<g data-k="ack"><path class="ar" d="M110 142 L530 172"/><text class="c" x="250" y="150" data-label="">ACK ack=y+1</text><text x="300" y="152" data-q="">?</text></g>
+<g data-k="tls"><rect class="b2" x="150" y="186" width="340" height="40" rx="8"/><text class="s" x="320" y="211" text-anchor="middle" data-label="">дальше TLS-рукопожатие, потом HTTP</text><text x="320" y="212" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="14" y="110">1 RTT</text>
+</svg>

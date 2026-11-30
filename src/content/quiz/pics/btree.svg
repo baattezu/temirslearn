@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="c" x="14" y="20">CREATE INDEX ON orders(created_at);</text>
+<g data-k="root"><rect class="b" x="250" y="34" width="140" height="36" rx="7"/><text class="c" x="320" y="57" text-anchor="middle" data-label="">[ 40 | 80 ]</text><text x="320" y="58" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M270 70 L110 108"/><path class="ar" d="M320 70 V108"/><path class="ar" d="M370 70 L530 108"/>
+<g data-k="leaf"><rect class="b" x="40" y="110" width="140" height="36" rx="7"/><text class="c" x="110" y="133" text-anchor="middle">5 12 31</text>
+<rect class="b" x="250" y="110" width="140" height="36" rx="7"/><text class="c" x="320" y="133" text-anchor="middle">40 52 77</text>
+<rect class="b" x="460" y="110" width="140" height="36" rx="7"/><text class="c" x="530" y="133" text-anchor="middle">80 91 99</text>
+<text class="s" x="320" y="172" text-anchor="middle" data-label="">листья: ключ → адрес строки (ctid)</text><text x="320" y="172" text-anchor="middle" data-q="">?</text></g>
+<g data-k="links"><path class="ar" d="M180 128 H248"/><path class="ar" d="M390 128 H458"/><text class="s" x="320" y="200" text-anchor="middle" data-label="">листья связаны — диапазон читается подряд</text><text x="320" y="200" text-anchor="middle" data-q="">?</text></g>
+</svg>

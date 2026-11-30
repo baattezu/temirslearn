@@ -1,0 +1,44 @@
+import type { QuizItem } from "../../quiz";
+
+const quiz: QuizItem[] = [
+  { topic: "Spring MVC", pic: "request-flow", mark: "dispatcher", q: "Какой компонент первым принимает HTTP-запрос в Spring MVC и находит нужный контроллер?", a: ["DispatcherServlet", "@RestController", "Tomcat Filter", "HandlerInterceptor"], why: "Front controller: ищет handler по маппингу, вызывает его, превращает результат в ответ." },
+  { topic: "Spring MVC", pic: "request-flow", mark: "controller", q: "Какой слой подсвечен и что ему делать?", a: ["Контроллер: принять HTTP, проверить ввод, вызвать сервис, вернуть DTO", "Сервис: бизнес-правила и транзакции", "Репозиторий: SQL", "Фильтр безопасности"], why: "Тонкий контроллер — никакой бизнес-логики и работы с сущностями JPA напрямую." },
+  { topic: "Spring MVC", pic: "request-flow", mark: "service", q: "Где обычно ставят `@Transactional`?", a: ["На методах сервисного слоя", "На контроллере", "На сущности", "На репозитории всегда"], why: "Граница транзакции — бизнес-операция, которая может затрагивать несколько репозиториев." },
+  { topic: "Spring MVC", pic: "request-flow", mark: "advice", q: "Что подсвечено и зачем оно?", a: ["Глобальный обработчик исключений: превращает их в единый формат ошибок", "Фильтр CORS", "Кэш ответов", "Логгер запросов"], why: "`@ExceptionHandler` в `@RestControllerAdvice` — одно место для 400/404/409 вместо try-catch в контроллерах." },
+  { topic: "Spring MVC", q: "Чего не хватает, чтобы принять JSON из тела запроса?", code: `@PostMapping("/tasks")
+TaskDto create(@___ @Valid CreateTask req) { ... }`, a: ["RequestBody", "RequestParam", "PathVariable", "ModelAttribute"], why: "`@PathVariable` — из пути `/tasks/{id}`, `@RequestParam` — из query `?page=2`." },
+  { topic: "Spring MVC", q: "Чего не хватает, чтобы взять id из пути?", code: `@GetMapping("/tasks/{id}")
+TaskDto get(@___ long id) { ... }`, a: ["PathVariable", "RequestBody", "RequestParam", "Param"], why: "Имя параметра совпадает с `{id}` — если компилируешь с `-parameters` (Spring Boot делает это)." },
+  { topic: "Spring MVC", q: "Что вернёт Spring, если `@Valid` не прошёл на `@RequestBody`?", a: ["400 Bad Request (MethodArgumentNotValidException)", "500", "200 с null", "422 всегда"], why: "Ошибки полей можно отдать списком через `@ExceptionHandler` и ProblemDetail." },
+  { topic: "Spring MVC", q: "Чего не хватает, чтобы вернуть 201 с телом?", code: `return ResponseEntity.___(URI.create("/tasks/" + t.id())).body(t);`, a: ["created", "ok", "status201", "accepted"], why: "201 Created и заголовок Location — правильный ответ на создание ресурса." },
+  { topic: "DI", q: "Как Spring поймёт, какую из двух реализаций `PaymentGateway` внедрить?", a: ["Через `@Primary` или `@Qualifier`, иначе — ошибка при старте", "Возьмёт первую по алфавиту", "Создаст обе и выберет случайно", "Внедрит null"], why: "NoUniqueBeanDefinitionException — Spring честно не угадывает." },
+  { topic: "DI", q: "Какой scope у бина по умолчанию?", a: ["singleton — один экземпляр на контекст", "prototype", "request", "session"], why: "Поэтому в бинах не держат изменяемое состояние запроса — они общие для всех потоков." },
+  { topic: "DI", q: "Что не так с этим сервисом?", code: `@Service
+class OrderService {
+    private Order current; // текущий заказ запроса
+    void handle(Order o) { current = o; process(); }
+}`, a: ["Синглтон общий для всех запросов — потоки перетрут `current`", "Нет @Autowired", "Нельзя хранить поля в сервисе вообще", "Ничего"], why: "Передавай данные аргументами, а не через поля бина." },
+  { topic: "DI", q: "Чего не хватает, чтобы класс стал бином через сканирование?", code: `@___
+class EmailSender { ... }`, a: ["Component", "Bean", "Inject", "Autowired"], why: "`@Service`, `@Repository`, `@Controller` — та же `@Component` с говорящим именем. `@Bean` — на методе в `@Configuration`." },
+  { topic: "DI", q: "Что сообщает ошибка «The dependencies of some of the beans form a cycle»?", a: ["Циклическая зависимость через конструкторы: A нужен B, B нужен A", "Бин не найден", "Два бина одного типа", "Неверный порт"], why: "С Boot 2.6 циклы запрещены по умолчанию. Обычно это признак, что ответственность размазана — выдели третий компонент." },
+  { topic: "прокси", pic: "spring-proxy", mark: "proxy", q: "Что Spring внедряет в контроллер вместо твоего сервиса с `@Transactional`?", a: ["Прокси, который открывает и закрывает транзакцию вокруг вызова", "Копию сервиса", "Сам сервис", "Интерфейс без реализации"], why: "JDK dynamic proxy по интерфейсу или CGLIB-подкласс. Так же работают `@Cacheable`, `@Async`, `@Retryable`." },
+  { topic: "прокси", pic: "spring-proxy", mark: "self", q: "Почему `@Transactional` на `save()` не сработает при вызове `this.save()` из `pay()`?", a: ["Вызов через `this` идёт напрямую в объект, мимо прокси", "save должен быть public static", "Транзакции не вкладываются", "Сработает"], why: "Вынеси метод в другой бин или вызывай через внедрённую ссылку на себя." },
+  { topic: "прокси", q: "Почему `@Transactional` на private-методе ничего не делает?", a: ["Прокси не может перехватить private-метод", "Private-методы не вызываются", "Нужна ещё @Service", "Делает"], why: "Spring 6 поддерживает protected и package-private у CGLIB-прокси, но private — никогда." },
+  { topic: "транзакции", q: "Откатится ли транзакция, если метод бросил checked `IOException`?", a: ["Нет — по умолчанию откат только на RuntimeException и Error", "Да, всегда", "Только в тестах", "Транзакция зависнет"], why: "Нужно `@Transactional(rollbackFor = Exception.class)`." },
+  { topic: "транзакции", q: "Что делает `propagation = REQUIRES_NEW`?", a: ["Приостанавливает текущую транзакцию и открывает отдельную", "Присоединяется к текущей", "Запрещает транзакцию", "Создаёт вложенную точку сохранения"], why: "Пример: записать аудит, даже если основная операция откатится. NESTED — savepoint внутри той же транзакции." },
+  { topic: "транзакции", q: "Зачем `@Transactional(readOnly = true)` на чтении?", a: ["Hibernate не следит за изменениями и не делает flush, драйвер может уйти на реплику", "Запрещает SELECT", "Блокирует таблицу на чтение", "Ни зачем"], why: "Это подсказка, а не защита от записи на уровне базы." },
+  { topic: "транзакции", q: "Чем опасен долгий HTTP-вызов внутри `@Transactional`?", a: ["Соединение с базой и блокировки держатся всё время ожидания — пул соединений иссякнет", "HTTP не работает в транзакции", "Транзакция откатится", "Ничем"], why: "Внешние вызовы — до или после транзакции; надёжная отправка событий — outbox." },
+  { topic: "Boot", q: "Что делает `@SpringBootApplication`?", a: ["`@Configuration` + `@EnableAutoConfiguration` + `@ComponentScan`", "Только запускает Tomcat", "Создаёт базу данных", "Включает безопасность"], why: "Автоконфигурация смотрит на classpath: есть JDBC-драйвер и DataSource — настроит его." },
+  { topic: "Boot", q: "Чего не хватает, чтобы связать настройки с record?", code: `@___(prefix = "billing")
+record BillingProps(Duration timeout, int retries) {}`, a: ["ConfigurationProperties", "Value", "PropertySource", "Configuration"], why: "Типобезопасно и с валидацией, лучше десятка `@Value(\"${...}\")`." },
+  { topic: "Boot", q: "Как включить профиль `prod` при запуске?", a: ["`SPRING_PROFILES_ACTIVE=prod` или `--spring.profiles.active=prod`", "`-Dprofile=prod`", "Переименовать jar", "`@Profile` на main"], why: "Подхватится `application-prod.yml` поверх общего." },
+  { topic: "Boot", q: "Что показывает `/actuator/health`?", a: ["Состояние приложения и его зависимостей: база, диск, брокер", "Логи", "Список бинов всегда публично", "Метрики JVM в Prometheus-формате"], why: "Kubernetes проверяет liveness/readiness через `/actuator/health/liveness` и `/readiness`." },
+  { topic: "Security", q: "Как хранить пароли пользователей?", a: ["Медленный хеш с солью: BCrypt, Argon2 (`PasswordEncoder`)", "SHA-256 без соли", "Шифровать AES", "Открытым текстом в отдельной таблице"], why: "Медленный хеш делает перебор утёкшей базы дорогим, соль ломает радужные таблицы." },
+  { topic: "Security", q: "Что такое JWT по сути?", a: ["Подписанный токен с данными: сервер проверяет подпись без похода в базу", "Зашифрованный пароль", "Сессия в куке Tomcat", "API-ключ"], why: "Содержимое читается любым (base64) — секретов внутри не кладут. Отозвать до истечения сложно." },
+  { topic: "тесты", q: "Чем `@WebMvcTest` отличается от `@SpringBootTest`?", a: ["Поднимает только веб-слой с MockMvc, сервисы подменяют моками", "Ничем", "Запускает настоящий сервер", "Только для WebFlux"], why: "Срезы (`@DataJpaTest`, `@WebMvcTest`) быстрее и проверяют один слой." },
+  { topic: "тесты", q: "Чего не хватает в тесте MockMvc?", code: `mvc.perform(get("/tasks/1"))
+   .andExpect(status().isOk())
+   .andExpect(___("$.title").value("Type it"));`, a: ["jsonPath", "xpath", "content", "header"], why: "JsonPath проверяет поле ответа без ручного парсинга." },
+];
+
+export default quiz;

@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="transient"><rect class="b" x="14" y="80" width="120" height="48" rx="8"/><text class="t" x="74" y="109" text-anchor="middle" data-label="">Transient</text><text x="74" y="110" text-anchor="middle" data-q="">?</text></g>
+<text class="c" x="20" y="150">new Order()</text>
+<path class="ar" d="M134 104 H226"/><text class="c" x="146" y="96">persist()</text>
+<g data-k="managed"><rect class="b" x="228" y="70" width="160" height="68" rx="10"/><text class="t" x="308" y="100" text-anchor="middle" data-label="">Managed</text><text x="308" y="101" text-anchor="middle" data-q="">?</text><text class="s" x="308" y="120" text-anchor="middle">правки → UPDATE</text></g>
+<path class="ar" d="M388 90 H490"/><text class="c" x="400" y="82">detach()</text>
+<path class="ar" d="M490 118 H390"/><text class="c" x="420" y="134">merge()</text>
+<g data-k="detached"><rect class="b" x="492" y="78" width="134" height="52" rx="8"/><text class="t" x="559" y="109" text-anchor="middle" data-label="">Detached</text><text x="559" y="110" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M308 138 V176"/><text class="c" x="316" y="162">remove()</text>
+<g data-k="removed"><rect class="b" x="248" y="178" width="120" height="36" rx="8"/><text class="t" x="308" y="201" text-anchor="middle" data-label="">Removed</text><text x="308" y="202" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="14" y="24">Жизненный цикл сущности в persistence context</text>
+</svg>

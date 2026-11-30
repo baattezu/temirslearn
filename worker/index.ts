@@ -14,7 +14,7 @@ const now = () => Date.now();
 // День в часовом поясе Астаны (UTC+5) — для календаря активности
 const today = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
 
-async function bump(db: D1Database, user: string, kind: "lesson" | "problem" | "interview" | "note" | "review" | "practice") {
+async function bump(db: D1Database, user: string, kind: "lesson" | "problem" | "interview" | "note" | "review" | "practice" | "quiz") {
   await db
     .prepare("INSERT INTO activity (user, day, kind, count) VALUES (?, ?, ?, 1) ON CONFLICT(user, day, kind) DO UPDATE SET count = count + 1")
     .bind(user, today(), kind)
@@ -177,6 +177,99 @@ app.post("/practice", async (c) => {
     .bind(c.get("user"), b.gen, b.seed, b.correct, now())
     .run();
   if (b.correct === 1) await bump(c.env.DB, c.get("user"), "practice");
+  return c.json({ ok: true });
+});
+
+// ── Набор кода ───────────────────────────────────────────
+
+app.get("/typing", async (c) => {
+  const { results } = await c.env.DB.prepare(
+    `SELECT project, file, mode, COUNT(*) AS reps, MAX(chars * 60000.0 / ms) AS best_cpm, MIN(errors) AS min_errors, MAX(created_at) AS last_at
+     FROM typing WHERE user = ? GROUP BY project, file, mode`,
+  )
+    .bind(c.get("user"))
+    .all<{ project: string; file: string; mode: string; reps: number; best_cpm: number; min_errors: number; last_at: number }>();
+  return c.json(
+    results.map((r) => ({ project: r.project, file: r.file, mode: r.mode, reps: r.reps, bestCpm: Math.round(r.best_cpm), minErrors: r.min_errors, lastAt: r.last_at })),
+  );
+});
+
+app.post("/typing", async (c) => {
+  const b = await c.req.json<{ project: string; file: string; mode: string; chars: number; ms: number; errors: number }>();
+  const ok =
+    typeof b.project === "string" && b.project.length <= 64 &&
+    typeof b.file === "string" && b.file.length <= 256 &&
+    ["copy", "recall", "strict"].includes(b.mode) &&
+    Number.isInteger(b.chars) && b.chars > 0 &&
+    Number.isInteger(b.ms) && b.ms > 0 &&
+    Number.isInteger(b.errors) && b.errors >= 0;
+  if (!ok) throw bad("bad typing result");
+  await c.env.DB.prepare("INSERT INTO typing (user, project, file, mode, chars, ms, errors, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(c.get("user"), b.project, b.file, b.mode, b.chars, b.ms, b.errors, now())
+    .run();
+  await bump(c.env.DB, c.get("user"), "practice");
+  return c.json({ ok: true });
+});
+
+// ── Квизы ─────────────────────────────────────────────────
+// Лестница: верно — ступень выше и пауза длиннее, ошибка — на ноль и снова через 10 минут.
+const QUIZ_GAP = [10 * 60_000, 86_400_000, 3 * 86_400_000, 7 * 86_400_000, 16 * 86_400_000, 35 * 86_400_000];
+
+app.get("/quiz", async (c) => {
+  const user = c.get("user");
+  const [state, runs, days] = await Promise.all([
+    c.env.DB.prepare("SELECT qid, track, box, due_at AS due, seen, wrong FROM quiz_state WHERE user = ?").bind(user).all(),
+    c.env.DB.prepare(
+      "SELECT track, MAX(score * 1.0 / total) AS best, COUNT(*) AS runs, MAX(created_at) AS last_at FROM quiz_runs WHERE user = ? GROUP BY track",
+    )
+      .bind(user)
+      .all(),
+    c.env.DB.prepare("SELECT day, count FROM activity WHERE user = ? AND kind = 'quiz' AND day >= date('now', '-400 days') ORDER BY day")
+      .bind(user)
+      .all(),
+  ]);
+  return c.json({ state: state.results, runs: runs.results, days: days.results, today: today() });
+});
+
+/** Для карточек на «Сегодня» и в «Практике»: серия и сколько пора повторить. */
+app.get("/quiz/summary", async (c) => {
+  const user = c.get("user");
+  const [days, due] = await Promise.all([
+    c.env.DB.prepare("SELECT day, count FROM activity WHERE user = ? AND kind = 'quiz' AND day >= date('now', '-400 days') ORDER BY day").bind(user).all<{ day: string; count: number }>(),
+    c.env.DB.prepare("SELECT COUNT(*) AS n FROM quiz_state WHERE user = ? AND due_at <= ?").bind(user, now()).first<{ n: number }>(),
+  ]);
+  return c.json({ days: days.results, today: today(), due: due?.n ?? 0 });
+});
+
+app.post("/quiz/answer", async (c) => {
+  const b = await c.req.json<{ qid: string; track: string; correct: boolean }>();
+  if (typeof b.qid !== "string" || b.qid.length > 32 || typeof b.track !== "string" || b.track.length > 40 || typeof b.correct !== "boolean")
+    throw bad("bad answer");
+  const user = c.get("user");
+  const prev = await c.env.DB.prepare("SELECT box FROM quiz_state WHERE user = ? AND qid = ?").bind(user, b.qid).first<{ box: number }>();
+  const box = b.correct ? Math.min(5, (prev?.box ?? 0) + 1) : 0;
+  const t = now();
+  await c.env.DB.prepare(
+    `INSERT INTO quiz_state (user, qid, track, box, due_at, seen, wrong, last_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+     ON CONFLICT(user, qid) DO UPDATE SET box = excluded.box, due_at = excluded.due_at, seen = seen + 1, wrong = wrong + excluded.wrong, last_at = excluded.last_at`,
+  )
+    .bind(user, b.qid, b.track, box, t + QUIZ_GAP[box], b.correct ? 0 : 1, t)
+    .run();
+  await bump(c.env.DB, user, "quiz");
+  return c.json({ box, due: t + QUIZ_GAP[box] });
+});
+
+app.post("/quiz/run", async (c) => {
+  const b = await c.req.json<{ track: string; score: number; total: number; ms: number }>();
+  const ok =
+    typeof b.track === "string" && b.track.length <= 40 &&
+    Number.isInteger(b.total) && b.total > 0 && b.total <= 100 &&
+    Number.isInteger(b.score) && b.score >= 0 && b.score <= b.total &&
+    Number.isInteger(b.ms) && b.ms > 0;
+  if (!ok) throw bad("bad run");
+  await c.env.DB.prepare("INSERT INTO quiz_runs (user, track, score, total, ms, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(c.get("user"), b.track, b.score, b.total, b.ms, now())
+    .run();
   return c.json({ ok: true });
 });
 
@@ -436,7 +529,7 @@ app.post("/interviews/:id/finish", async (c) => {
 // ── Экспорт всех данных ───────────────────────────────────
 
 app.get("/export", async (c) => {
-  const tables = ["progress", "reviews", "notes", "highlights", "submissions", "practice", "interviews", "interview_answers", "settings", "activity"];
+  const tables = ["progress", "reviews", "notes", "highlights", "submissions", "practice", "interviews", "interview_answers", "settings", "activity", "typing", "quiz_state", "quiz_runs"];
   const out: Record<string, unknown[]> = {};
   for (const t of tables)
     out[t] = (
@@ -455,7 +548,7 @@ app.get("/export", async (c) => {
 
 app.get("/activity", async (c) => {
   const { results } = await c.env.DB.prepare(
-    "SELECT day, SUM(count) AS count FROM activity WHERE user = ? AND day >= date('now', '-370 days') GROUP BY day ORDER BY day",
+    "SELECT day, SUM(CASE WHEN kind = 'quiz' THEN (count + 9) / 10 ELSE count END) AS count FROM activity WHERE user = ? AND day >= date('now', '-370 days') GROUP BY day ORDER BY day",
   )
     .bind(c.get("user"))
     .all<{ day: string; count: number }>();

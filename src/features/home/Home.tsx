@@ -1,3 +1,4 @@
+import { QuizTimeLink } from "../quiz/QuizLink";
 import { ArrowRight, Check, Code2, Flame, Mic, Repeat, Settings, BookOpen } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router";
@@ -43,6 +44,7 @@ export function Home() {
         <div className="grid grid-cols-1 gap-12 px-5 pt-6 md:px-10 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
           <div className="grid min-w-0 max-w-3xl grid-cols-1 gap-12">
             <TodayPlan primaryId={primaryId} />
+            <QuizTimeLink className="-mt-6" />
             <section className="xl:hidden">
               <ReviewHead />
               <ReviewSession compact />

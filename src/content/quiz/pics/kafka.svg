@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="s" x="14" y="168">Топик payments · ключ = accountId</text>
+<g data-k="partition"><text class="t" x="14" y="52" data-label="">P0</text><text x="16" y="52" data-q="">?</text>
+<rect class="b" x="44" y="36" width="300" height="26" rx="5"/><text class="c" x="54" y="54">0 1 2 3 4 5 6</text></g>
+<text class="t" x="14" y="92">P1</text><rect class="b" x="44" y="76" width="300" height="26" rx="5"/><text class="c" x="54" y="94">0 1 2 3</text>
+<text class="t" x="14" y="132">P2</text><rect class="b" x="44" y="116" width="300" height="26" rx="5"/><text class="c" x="54" y="134">0 1 2 3 4</text>
+<g data-k="offset"><path class="ar" d="M178 30 V36"/><text class="s" x="140" y="26" data-label="">offset — номер в партиции</text><text x="176" y="26" data-q="">?</text></g>
+<g data-k="group"><rect class="b2" x="400" y="30" width="230" height="124" rx="10"/><text class="s" x="412" y="50" data-label="">consumer group «billing»</text><text x="414" y="50" data-q="">?</text>
+<rect class="b" x="414" y="62" width="200" height="24" rx="5"/><text class="c" x="424" y="79">consumer A ← P0, P1</text>
+<rect class="b" x="414" y="94" width="200" height="24" rx="5"/><text class="c" x="424" y="111">consumer B ← P2</text></g>
+<path class="ar" d="M344 50 H410"/><path class="ar" d="M344 129 L410 110"/>
+<text class="s" x="14" y="190">Порядок гарантирован только внутри партиции.</text>
+<text class="s" x="14" y="210">Одну партицию в группе читает один консюмер.</text>
+</svg>

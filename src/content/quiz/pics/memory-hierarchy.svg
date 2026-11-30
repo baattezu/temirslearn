@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="reg"><path class="b" d="M290 14 H350 L364 44 H276 Z"/><text class="t" x="320" y="36" text-anchor="middle" data-label="">Регистры</text><text x="320" y="37" text-anchor="middle" data-q="">?</text><text class="s" x="400" y="34">&lt; 1 нс · байты</text></g>
+<g data-k="l1"><path class="b" d="M276 50 H364 L380 82 H260 Z"/><text class="t" x="320" y="72" text-anchor="middle" data-label="">L1</text><text x="320" y="73" text-anchor="middle" data-q="">?</text><text class="s" x="414" y="70">~1 нс · десятки КБ на ядро</text></g>
+<g data-k="l3"><path class="b" d="M258 88 H382 L400 122 H240 Z"/><text class="t" x="320" y="111" text-anchor="middle" data-label="">L2 / L3</text><text x="320" y="112" text-anchor="middle" data-q="">?</text><text class="s" x="434" y="110">~4–40 нс · мегабайты</text></g>
+<g data-k="ram"><path class="b" d="M238 128 H402 L422 164 H218 Z"/><text class="t" x="320" y="152" text-anchor="middle" data-label="">RAM</text><text x="320" y="153" text-anchor="middle" data-q="">?</text><text class="s" x="456" y="150">~100 нс · гигабайты</text></g>
+<g data-k="ssd"><path class="b" d="M216 170 H424 L446 208 H194 Z"/><text class="t" x="320" y="195" text-anchor="middle" data-label="">SSD</text><text x="320" y="196" text-anchor="middle" data-q="">?</text><text class="s" x="480" y="194">~100 мкс · терабайты</text></g>
+<text class="s" x="14" y="110">быстрее, меньше</text><text class="s" x="14" y="126">и дороже ↑</text>
+</svg>

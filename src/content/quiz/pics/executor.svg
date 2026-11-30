@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="c" x="14" y="20">var pool = Executors.newFixedThreadPool(3);</text>
+<rect class="b" x="14" y="80" width="110" height="50" rx="8"/><text class="t" x="69" y="110" text-anchor="middle">submit(task)</text>
+<path class="ar" d="M124 105 H176"/>
+<g data-k="queue"><rect class="b" x="178" y="84" width="180" height="42" rx="8"/><text class="c" x="192" y="110">▢ ▢ ▢ ▢ ▢</text><text class="s" x="268" y="148" text-anchor="middle" data-label="">очередь задач (неограниченная!)</text><text x="268" y="148" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M358 96 L420 52"/><path class="ar" d="M358 105 H420"/><path class="ar" d="M358 114 L420 158"/>
+<g data-k="workers"><rect class="b" x="422" y="36" width="130" height="32" rx="7"/><text class="c" x="432" y="57">worker-1</text><rect class="b" x="422" y="89" width="130" height="32" rx="7"/><text class="c" x="432" y="110">worker-2</text><rect class="b" x="422" y="142" width="130" height="32" rx="7"/><text class="c" x="432" y="163">worker-3</text>
+<text class="s" x="487" y="196" text-anchor="middle" data-label="">потоки живут и берут задачи</text><text x="487" y="196" text-anchor="middle" data-q="">?</text></g>
+<g data-k="future"><path class="ar" d="M69 130 V170"/><rect class="b2" x="14" y="172" width="160" height="30" rx="7"/><text class="c" x="24" y="192" data-label="">Future&lt;T&gt; f</text><text x="94" y="192" text-anchor="middle" data-q="">?</text></g>
+</svg>

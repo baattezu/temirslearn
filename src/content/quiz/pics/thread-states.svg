@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="new"><rect class="b" x="14" y="92" width="96" height="44" rx="8"/><text class="t" x="62" y="119" text-anchor="middle" data-label="">NEW</text><text x="62" y="120" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M110 114 H178"/><text class="c" x="118" y="106">start()</text>
+<g data-k="runnable"><rect class="b" x="180" y="86" width="130" height="56" rx="10"/><text class="t" x="245" y="118" text-anchor="middle" data-label="">RUNNABLE</text><text x="245" y="119" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M310 114 H508"/><text class="c" x="372" y="106">run() вернулся</text>
+<g data-k="terminated"><rect class="b" x="510" y="92" width="118" height="44" rx="8"/><text class="t" x="569" y="119" text-anchor="middle" data-label="">TERMINATED</text><text x="569" y="120" text-anchor="middle" data-q="">?</text></g>
+<g data-k="blocked"><rect class="b" x="40" y="10" width="150" height="44" rx="8"/><text class="t" x="115" y="37" text-anchor="middle" data-label="">BLOCKED</text><text x="115" y="38" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M220 86 L170 56"/><text class="c" x="200" y="66">ждёт монитор synchronized</text>
+<g data-k="waiting"><rect class="b" x="120" y="176" width="150" height="44" rx="8"/><text class="t" x="195" y="203" text-anchor="middle" data-label="">WAITING</text><text x="195" y="204" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M230 142 L210 174"/><text class="c" x="30" y="166">wait() / join() / park()</text>
+<g data-k="timed"><rect class="b" x="300" y="176" width="190" height="44" rx="8"/><text class="t" x="395" y="203" text-anchor="middle" data-label="">TIMED_WAITING</text><text x="395" y="204" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M270 142 L340 174"/><text class="c" x="320" y="160">sleep(ms) / wait(ms)</text>
+</svg>

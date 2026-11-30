@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="dom"><rect class="b" x="10" y="40" width="96" height="44" rx="8"/><text class="t" x="58" y="67" text-anchor="middle" data-label="">DOM</text><text x="58" y="68" text-anchor="middle" data-q="">?</text><text class="s" x="58" y="104" text-anchor="middle">из HTML</text></g>
+<g data-k="cssom"><rect class="b" x="10" y="114" width="96" height="44" rx="8"/><text class="t" x="58" y="141" text-anchor="middle" data-label="">CSSOM</text><text x="58" y="142" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M106 62 L136 86"/><path class="ar" d="M106 136 L136 104"/>
+<g data-k="style"><rect class="b" x="138" y="72" width="92" height="44" rx="8"/><text class="t" x="184" y="99" text-anchor="middle" data-label="">Style</text><text x="184" y="100" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M230 94 H256"/>
+<g data-k="layout"><rect class="b" x="258" y="72" width="100" height="44" rx="8"/><text class="t" x="308" y="99" text-anchor="middle" data-label="">Layout</text><text x="308" y="100" text-anchor="middle" data-q="">?</text><text class="s" x="308" y="136" text-anchor="middle">размеры, позиции</text></g>
+<path class="ar" d="M358 94 H384"/>
+<g data-k="paint"><rect class="b" x="386" y="72" width="100" height="44" rx="8"/><text class="t" x="436" y="99" text-anchor="middle" data-label="">Paint</text><text x="436" y="100" text-anchor="middle" data-q="">?</text><text class="s" x="436" y="136" text-anchor="middle">пиксели слоёв</text></g>
+<path class="ar" d="M486 94 H512"/>
+<g data-k="composite"><rect class="b" x="514" y="72" width="116" height="44" rx="8"/><text class="t" x="572" y="99" text-anchor="middle" data-label="">Composite</text><text x="572" y="100" text-anchor="middle" data-q="">?</text><text class="s" x="572" y="136" text-anchor="middle">слои на GPU</text></g>
+<text class="s" x="138" y="30">width → Layout + Paint + Composite</text><text class="s" x="390" y="30">transform → только Composite</text>
+</svg>

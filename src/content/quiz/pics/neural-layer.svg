@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<g data-k="input"><circle class="b" cx="60" cy="60" r="16"/><circle class="b" cx="60" cy="110" r="16"/><circle class="b" cx="60" cy="160" r="16"/><text class="s" x="60" y="200" text-anchor="middle" data-label="">вход x</text><text x="60" y="200" text-anchor="middle" data-q="">?</text></g>
+<g data-k="weights"><path class="ln" d="M76 60 L224 80 M76 60 L224 140 M76 110 L224 80 M76 110 L224 140 M76 160 L224 80 M76 160 L224 140"/><text class="s" x="150" y="40" text-anchor="middle" data-label="">веса W</text><text x="150" y="40" text-anchor="middle" data-q="">?</text></g>
+<circle class="b" cx="240" cy="80" r="16"/><circle class="b" cx="240" cy="140" r="16"/>
+<text class="c" x="270" y="114">z = W·x + b</text>
+<path class="ar" d="M380 110 H410"/>
+<g data-k="activation"><rect class="b" x="412" y="86" width="100" height="48" rx="8"/><text class="t" x="462" y="115" text-anchor="middle" data-label="">ReLU</text><text x="462" y="116" text-anchor="middle" data-q="">?</text><text class="s" x="462" y="154" text-anchor="middle">max(0, z)</text></g>
+<path class="ar" d="M512 110 H540"/><text class="t" x="560" y="115">выход</text>
+<g data-k="loss"><rect class="b2" x="250" y="170" width="300" height="36" rx="8"/><text class="s" x="400" y="193" text-anchor="middle" data-label="">потери ← сравнить с ответом, градиент назад</text><text x="400" y="193" text-anchor="middle" data-q="">?</text></g>
+</svg>

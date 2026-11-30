@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="s" x="14" y="62">main</text><text class="s" x="14" y="142">feature</text>
+<path class="ln" d="M70 58 H520"/>
+<circle class="b" cx="90" cy="58" r="10"/><circle class="b" cx="170" cy="58" r="10"/><circle class="b" cx="330" cy="58" r="10"/>
+<path class="ln" d="M170 58 C 200 58, 210 138, 240 138 H 420"/>
+<circle class="b" cx="250" cy="138" r="10"/><circle class="b" cx="330" cy="138" r="10"/>
+<g data-k="head"><circle class="b" cx="410" cy="138" r="10"/><text class="c" x="398" y="176" data-label="">HEAD → feature</text><text x="410" y="176" text-anchor="middle" data-q="">?</text></g>
+<g data-k="base"><text class="s" x="140" y="34" data-label="">общий предок</text><text x="170" y="34" text-anchor="middle" data-q="">?</text><path class="ln" d="M170 38 V46"/></g>
+<g data-k="merge"><path class="ln" d="M420 138 C 450 138, 460 58, 490 58"/><circle class="b" cx="500" cy="58" r="12"/><text class="s" x="470" y="30" data-label="">merge-коммит: два родителя</text><text x="500" y="30" text-anchor="middle" data-q="">?</text></g>
+</svg>

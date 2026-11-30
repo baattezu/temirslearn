@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="b" x="14" y="80" width="120" height="50" rx="8"/><text class="t" x="74" y="110" text-anchor="middle">Controller</text>
+<path class="ar" d="M134 105 H200"/><text class="c" x="140" y="96">pay()</text>
+<g data-k="proxy"><rect class="b" x="202" y="60" width="170" height="90" rx="10"/><text class="t" x="287" y="86" text-anchor="middle" data-label="">Прокси PaymentService</text><text x="287" y="88" text-anchor="middle" data-q="">?</text><text class="s" x="287" y="108" text-anchor="middle">begin → вызов → commit</text><text class="s" x="287" y="126" text-anchor="middle">или rollback</text></g>
+<path class="ar" d="M372 105 H438"/>
+<g data-k="bean"><rect class="b" x="440" y="60" width="186" height="90" rx="10"/><text class="t" x="533" y="86" text-anchor="middle" data-label="">Твой бин (target)</text><text x="533" y="88" text-anchor="middle" data-q="">?</text><text class="c" x="456" y="112">@Transactional pay()</text><text class="c" x="456" y="132">save()</text></g>
+<g data-k="self"><path class="ar" d="M600 150 C 600 200, 470 200, 470 140"/><text class="s" x="440" y="206" data-label="">this.save() — мимо прокси</text><text x="530" y="206" text-anchor="middle" data-q="">?</text></g>
+<text class="s" x="14" y="30">Контейнер внедряет не сам бин, а его прокси</text>
+</svg>

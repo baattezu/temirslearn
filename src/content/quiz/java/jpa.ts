@@ -1,0 +1,32 @@
+import type { QuizItem } from "../../quiz";
+
+const quiz: QuizItem[] = [
+  { topic: "жизненный цикл", pic: "jpa-states", mark: "transient", q: "В каком состоянии сущность сразу после `new Order()`?", a: ["Transient — JPA о ней не знает", "Managed", "Detached", "Removed"], why: "Пока не вызван `persist` (или `save`), это обычный объект." },
+  { topic: "жизненный цикл", pic: "jpa-states", mark: "managed", q: "Сущность загружена внутри транзакции, вызвали `order.setStatus(PAID)` и больше ничего. Что будет при коммите?", a: ["UPDATE выполнится сам — dirty checking", "Ничего, нужен save()", "Исключение", "INSERT новой строки"], why: "Managed-сущности отслеживаются persistence context; при flush изменения уходят в базу." },
+  { topic: "жизненный цикл", pic: "jpa-states", mark: "detached", q: "Сущность вернули из сервиса в контроллер после конца транзакции. В каком она состоянии?", a: ["Detached", "Managed", "Transient", "Removed"], why: "Ленивые связи такой сущности уже не загрузить — LazyInitializationException." },
+  { topic: "жизненный цикл", pic: "jpa-states", mark: "removed", q: "Что делает `em.remove(entity)` до коммита?", a: ["Помечает сущность на удаление — DELETE уйдёт при flush", "Сразу удаляет строку", "Отсоединяет сущность", "Удаляет из кэша второго уровня"], why: "Удалить можно только managed-сущность." },
+  { topic: "N+1", q: "Сколько SQL-запросов выполнит этот код при 100 заказах с LAZY-связью `customer`?", code: `for (Order o : orderRepo.findAll()) {
+    System.out.println(o.getCustomer().getName());
+}`, a: ["101", "1", "2", "100"], why: "Один запрос за заказами и по запросу на покупателя каждого — классический N+1." },
+  { topic: "N+1", q: "Чего не хватает, чтобы загрузить заказы с покупателями одним запросом?", code: `@Query("select o from Order o join ___ o.customer")
+List<Order> findAllWithCustomer();`, a: ["fetch", "lazy", "eager", "load"], why: "JOIN FETCH или `@EntityGraph(attributePaths = \"customer\")`." },
+  { topic: "N+1", q: "Почему `FetchType.EAGER` на всех связях — плохое решение N+1?", a: ["Связи грузятся всегда, даже когда не нужны, и N+1 часто остаётся", "EAGER не существует", "Он запрещает транзакции", "Это лучшее решение"], why: "По умолчанию `@ManyToOne` — EAGER, его обычно меняют на LAZY и грузят явно, когда нужно." },
+  { topic: "N+1", q: "Что делает `spring.jpa.open-in-view=true` (по умолчанию в Boot)?", a: ["Держит сессию открытой до конца HTTP-запроса — ленивые связи грузятся даже в контроллере", "Открывает базу для всех", "Включает SQL-логи", "Кэширует представления"], why: "Удобно, но прячет N+1 и держит соединение дольше. Многие выключают и грузят данные явно." },
+  { topic: "маппинг", q: "Чего не хватает у связи заказ → строки заказа?", code: `@OneToMany(mappedBy = "___", cascade = CascadeType.ALL, orphanRemoval = true)
+private List<OrderLine> lines = new ArrayList<>();`, a: ["order", "lines", "id", "parent_id"], why: "`mappedBy` — имя поля на другой стороне (`OrderLine.order`), которая владеет внешним ключом." },
+  { topic: "маппинг", q: "Какая сторона связи владеет внешним ключом?", a: ["Та, где `@ManyToOne` / `@JoinColumn`", "Та, где `mappedBy`", "Обе", "Та, что объявлена раньше"], why: "Изменения только на стороне `mappedBy` в базу не попадут." },
+  { topic: "маппинг", q: "Какую стратегию id выбрать для Postgres при пакетных вставках?", a: ["`GenerationType.SEQUENCE`", "`IDENTITY`", "`AUTO` всегда", "`TABLE`"], why: "IDENTITY требует INSERT, чтобы узнать id, и ломает batch insert. Sequence выдаёт id пачками." },
+  { topic: "маппинг", q: "Почему для сущности не берут `record`?", a: ["JPA нужен конструктор без аргументов, изменяемые поля и прокси-наследник", "Record медленные", "Record нельзя сериализовать", "Можно, это рекомендация"], why: "Record отлично подходят для DTO и проекций, а не для сущностей." },
+  { topic: "маппинг", q: "Как правильно реализовать equals/hashCode у сущности?", a: ["По бизнес-ключу или id с постоянным hashCode (например, по классу)", "Через Lombok @Data по всем полям", "Не переопределять, а сравнивать через ==", "По всем полям включая связи"], why: "@Data тянет ленивые связи в hashCode и ломает Set при присвоении id после persist." },
+  { topic: "блокировки", q: "Что делает поле `@Version`?", a: ["Оптимистичная блокировка: UPDATE ... WHERE version = ?; при конфликте — исключение", "Хранит версию приложения", "Номер миграции", "Включает аудит"], why: "Два пользователя правят одну запись — второй получит `OptimisticLockException` вместо тихой перезаписи." },
+  { topic: "блокировки", q: "Чего не хватает, чтобы взять строку с блокировкой на запись?", code: `@Lock(LockModeType.___)
+@Query("select a from Account a where a.id = :id")
+Account lockById(long id);`, a: ["PESSIMISTIC_WRITE", "OPTIMISTIC", "READ", "NONE"], why: "Превращается в `SELECT ... FOR UPDATE` — другие ждут до конца транзакции." },
+  { topic: "запросы", q: "Что сгенерирует Spring Data по имени метода `findByStatusAndCreatedAtAfter`?", a: ["`where status = ? and created_at > ?`", "Ошибку — нужен @Query", "`where status = ? or created_at > ?`", "Выборку всех строк"], why: "Имена методов разбираются на условия. Сложное — `@Query` или спецификации." },
+  { topic: "запросы", q: "Как получить из базы только нужные поля, а не всю сущность?", a: ["Проекция: интерфейс или record-DTO в результате запроса", "Пометить остальные поля @Transient", "Использовать EAGER", "Никак"], why: "`select new com.x.TaskRow(t.id, t.title) from Task t` — меньше данных, нет dirty checking." },
+  { topic: "запросы", q: "Что не так с `Pageable` и `JOIN FETCH` коллекции?", a: ["Hibernate не может ограничить строки в SQL и пагинирует в памяти, предупреждая HHH90003004", "Ничего", "Ошибка компиляции", "Пагинация не работает в JPA вообще"], why: "Решение — сначала страница id, потом второй запрос с fetch по этим id." },
+  { topic: "производительность", q: "Чего не хватает, чтобы Hibernate вставлял пачками?", code: `spring.jpa.properties.hibernate.jdbc.___=50`, a: ["batch_size", "fetch_size", "pool_size", "chunk_size"], why: "Плюс `order_inserts=true` и id из sequence." },
+  { topic: "миграции", q: "Почему схему не создают через `ddl-auto=update` в проде?", a: ["Неконтролируемые изменения схемы без истории и отката — используют Flyway или Liquibase", "Это медленно", "Hibernate не умеет создавать таблицы", "Это требование Postgres"], why: "Миграция — файл в репозитории, ревьюится и применяется одинаково везде." },
+];
+
+export default quiz;

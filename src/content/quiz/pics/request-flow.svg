@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg"><defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="c" x="14" y="20">POST /orders  →  Spring MVC</text>
+<g data-k="dispatcher"><rect class="b" x="14" y="60" width="130" height="56" rx="8"/><text class="t" x="79" y="86" text-anchor="middle" data-label="">Dispatcher</text><text class="t" x="79" y="104" text-anchor="middle" data-label="">Servlet</text><text x="79" y="93" text-anchor="middle" data-q="">?</text></g>
+<path class="ar" d="M144 88 H168"/>
+<g data-k="controller"><rect class="b" x="170" y="60" width="130" height="56" rx="8"/><text class="t" x="235" y="86" text-anchor="middle" data-label="">@RestController</text><text x="235" y="93" text-anchor="middle" data-q="">?</text><text class="s" x="235" y="104" text-anchor="middle">JSON ↔ DTO</text></g>
+<path class="ar" d="M300 88 H324"/>
+<g data-k="service"><rect class="b" x="326" y="60" width="130" height="56" rx="8"/><text class="t" x="391" y="86" text-anchor="middle" data-label="">@Service</text><text x="391" y="93" text-anchor="middle" data-q="">?</text><text class="s" x="391" y="104" text-anchor="middle">правила, транзакции</text></g>
+<path class="ar" d="M456 88 H480"/>
+<g data-k="repository"><rect class="b" x="482" y="60" width="144" height="56" rx="8"/><text class="t" x="554" y="86" text-anchor="middle" data-label="">Repository</text><text x="554" y="93" text-anchor="middle" data-q="">?</text><text class="s" x="554" y="104" text-anchor="middle">JPA → SQL</text></g>
+<g data-k="advice"><rect class="b2" x="14" y="140" width="290" height="44" rx="8"/><text class="s" x="26" y="166" data-label="">@RestControllerAdvice → ProblemDetail 4xx/5xx</text><text x="150" y="167" text-anchor="middle" data-q="">?</text></g>
+</svg>
